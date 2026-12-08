@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jadwal &amp; Lembur ATLM</title>
+<style>
+:root{--bg:#f5f6f7;--sf:#fff;--tx:#1b2430;--mu:#667085;--ln:#e2e6ea;--ac:#0f766e;--on:#fff;--bad:#b42318;--P:#dbeafe;--S:#fef3c7;--M:#e0e7ff;--L:#dcfce7;--H:#ccfbf1;--X:#fee2e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1419;--sf:#171d24;--tx:#e6eaee;--mu:#8b96a3;--ln:#27303a;--ac:#2dd4bf;--on:#06201d;--bad:#f87171;--P:#1e3a5f;--S:#5c4a14;--M:#312e81;--L:#14532d;--H:#134e4a;--X:#5b1d1d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 14px;background:var(--sf);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:40}
+h1{font-size:15px;margin:0;font-weight:700}
+nav{display:flex;gap:2px}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--ln);background:var(--sf);padding:4px 10px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+nav button{border:0;background:none;color:var(--mu);font-weight:600}
+nav button.on{color:var(--ac);box-shadow:inset 0 -2px var(--ac);border-radius:0}
+.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+.sp{flex:1}
+input,select{border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:3px 6px}
+input[type=number]{width:70px}
+main{padding:10px 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.mu{color:var(--mu)}.bad{color:var(--bad)}.ok{color:var(--ac)}
+.w{overflow:auto;max-height:calc(100vh - 150px);border:1px solid var(--ln);border-radius:8px;background:var(--sf)}
+table{border-collapse:separate;border-spacing:0;font-size:12px}
+th,td{padding:2px 4px;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);text-align:center;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--sf);z-index:2}
+th.nm{position:sticky;left:0;background:var(--sf);text-align:left;z-index:1;min-width:110px}
+thead th.nm{z-index:3}
+th.rd{color:var(--bad)}
+th small,td small{display:block;color:var(--mu);font-weight:400;font-size:10px}
+td.c{min-width:28px;cursor:pointer;font-weight:600}
+td.c:hover{outline:2px solid var(--ac);outline-offset:-2px}
+td.mn{box-shadow:inset 0 -2px var(--ac)}
+.k-P{background:var(--P)}.k-S{background:var(--S)}.k-M{background:var(--M)}.k-L{background:var(--L)}.k-H{background:var(--H)}.k-X{background:var(--X)}
+tfoot td,tfoot th{position:sticky;bottom:0;background:var(--sf)}
+td.lo{color:var(--bad);font-weight:700}
+.r td:first-child,.r th:first-child{text-align:left}
+.r input[type=number]{width:58px}
+.r input.ov{border-color:var(--ac)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:760px}
+.g label{display:flex;flex-direction:column;gap:2px;color:var(--mu)}
+h2{font-size:13px;margin:16px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;max-width:900px}
+.chip{border:1px solid var(--ln);border-radius:12px;padding:1px 4px 1px 8px;background:var(--sf)}
+.chip button{border:0;padding:0 4px;background:none;color:var(--mu)}
+dialog{border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx);padding:14px;min-width:260px}
+dialog::backdrop{background:#0006}
+dialog label{display:block;margin:8px 0 2px;color:var(--mu)}
+dialog menu{display:flex;gap:6px;justify-content:flex-end;padding:0;margin:14px 0 0}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:6px 12px;border-radius:6px;display:none;z-index:99}
+textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;background:var(--sf);color:inherit;padding:4px}
+@media(prefers-reduced-motion:no-preference){td.c{transition:outline-color .1s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jadwal &amp; Lembur ATLM</h1>
+  <nav id="nav">
+    <button data-a="tab" data-t="jadwal">Jadwal</button>
+    <button data-a="tab" data-t="rekap">Rekap L</button>
+    <button data-a="tab" data-t="staf">Staf</button>
+    <button data-a="tab" data-t="set">Pengaturan</button>
+  </nav>
+  <span class="sp"></span>
+  <button data-a="pm" aria-label="Bulan sebelumnya">‹</button>
+  <input type="month" id="mo" aria-label="Bulan">
+  <button data-a="nm" aria-label="Bulan berikutnya">›</button>
+  <button data-a="csv">Ekspor CSV</button>
+</header>
+<main>
+  <section id="p-jadwal"></section>
+  <section id="p-rekap" hidden></section>
+  <section id="p-staf" hidden></section>
+  <section id="p-set" hidden></section>
+</main>
+<dialog id="dlg">
+  <b id="dt"></b>
+  <label for="dc">Kode</label><select id="dc"></select>
+  <label for="do">Jam lembur tambahan (hari ini)</label><input id="do" type="number" step="0.5" min="0">
+  <menu>
+    <button data-a="cellauto">Kembali otomatis</button>
+    <button data-a="cellx">Batal</button>
+    <button class="pri" data-a="cellsave">Simpan</button>
+  </menu>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+const SEED={"staff":[[0,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""]],"days":["01:P,P,P,P,P,P,P,P,S,L,P,S,M,M,L,P,S,S,M,L,P,P,CT,S,L,S,P,P,P,M,S","02:P,P,P,P,P,P,P,P,S,L,P,S,M,M,L,P,S,S,M,L,P,P,CT,S,L,S,P,P,P,M,S","03:P,P,P,P,P,P,P,P,P,P,L,P,M,M,M,P,P,L,S,S,P,L,CT,B,L,S,L,P,P,M,S","04:P,P,P,P,P,P,P,M,S,P,P,IB,L,L,L,M,S,P,B,IB,P,P,CT,M,P,M,L,S,P,L,S","05:L,L,L,L,L,P,P,M,L,S,S,IB,L,L,L,M,S,P,L,IB,L,B,CT,M,P,M,S,L,P,L,L","06:L,L,L,L,L,L,L,L,M,S,S,M,L,L,P,L,B,S,L,M,L,P,CT,L,S,L,M,P,L,L,P","07:P,P,P,P,P,P,P,L,M,L,S,M,CT,P,P,L,L,S,P,M,P,P,CT,L,S,L,M,S,P,P,B","08:P,P,P,P,P,P,P,P,L,P,L,L,CT,P,S,P,M,L,M,L,P,S,CT,P,B,P,L,M,S,S,M","09:P,P,P,P,P,P,P,P,L,S,P,L,CT,L,S,P,M,P,M,L,S,L,CT,P,L,P,L,M,S,B,M","10:P,P,P,P,P,P,P,P,P,M,M,P,P,B,L,S,L,M,L,L,S,P,CT,S,L,S,P,L,M,L,L","11:P,P,P,P,P,P,P,P,P,M,M,IB,S,S,P,B,L,M,L,IB,L,P,CT,S,P,S,P,L,M,L,L","12:L,L,L,L,L,P,P,L,S,L,L,IB,M,S,P,M,P,L,L,IB,L,M,CT,L,S,L,B,S,L,M,P","13:L,L,L,L,L,L,L,P,S,L,L,S,M,L,B,M,L,L,P,P,P,M,CT,S,S,L,L,L,L,M,L","14:P,P,P,P,CT,P,P,L,L,P,P,M,L,M,S,L,S,P,S,P,B,L,CT,M,L,S,M,P,P,L,P","15:P,P,P,P,CT,P,P,P,S,P,P,M,L,M,L,L,S,P,S,P,L,L,CT,M,P,B,M,P,L,L,S","16:P,P,P,P,CT,P,P,P,M,S,B,L,P,L,P,P,L,S,L,P,M,L,CT,L,M,M,L,P,S,P,S","17:P,P,P,P,CT,P,P,P,M,S,L,L,P,L,P,P,P,S,P,S,M,P,CT,L,M,M,L,P,S,P,B","18:P,P,P,P,CT,P,P,P,L,L,M,IB,S,P,P,S,M,B,P,IB,L,S,CT,P,L,L,P,M,L,S,M","19:L,L,L,L,L,P,CT,P,L,P,M,IB,S,P,L,S,M,L,L,IB,L,S,CT,P,L,L,P,M,B,M,M","20:L,L,L,L,L,L,L,L,L,M,L,S,M,L,L,L,L,P,P,L,P,M,CT,B,S,S,M,L,S,M,L","21:P,P,P,P,P,P,P,P,P,M,L,S,M,P,P,P,L,S,P,P,P,M,CT,S,S,L,M,L,B,L,L","22:P,P,P,P,P,P,P,P,P,L,P,S,L,P,S,P,P,S,M,P,L,L,CT,M,S,B,L,P,M,L,L","23:P,P,P,P,P,P,P,P,S,L,P,B,L,P,S,S,P,L,M,P,M,L,CT,M,L,P,L,L,M,P,S","24:L,L,L,L,L,L,L,P,L,L,L,S,L,S,M,M,B,P,L,P,M,L,CT,L,P,M,P,S,L,P,S","25:L,L,L,L,L,L,L,L,S,P,S,IB,S,L,M,M,L,P,L,IB,L,P,CT,L,P,M,P,S,L,S,B","26:L,L,L,L,L,CT,CT,M,M,S,S,IB,B,M,L,L,S,P,P,IB,L,S,CT,P,P,L,S,L,P,S,M","27:L,L,L,L,L,L,L,M,M,S,B,L,P,M,L,L,S,S,L,L,P,L,CT,P,L,L,S,P,S,B,M","28:P,CT,P,P,P,P,P,L,L,M,S,M,L,L,P,P,M,M,CT,M,S,P,CT,S,P,P,M,P,S,M,L","29:P,CT,P,P,P,P,P,L,L,M,M,M,L,L,P,P,M,M,CT,M,S,P,CT,S,P,P,M,S,M,M,L","30:P,CT,P,P,P,P,P,P,P,L,M,L,P,P,S,S,L,L,CT,L,M,S,CT,M,S,S,L,S,M,L,P","31:P,CT,P,P,P,P,P,P,P,L,L,L,P,P,S,S,L,L,CT,L,M,S,CT,M,S,S,L,M,L,L,P"]};
+// Daftar libur bawaan: PERLU DIVERIFIKASI terhadap SKB resmi. Bisa diubah di Pengaturan.
+const HOL0=["2026-12-24","2026-12-25","2027-01-01","2027-01-05","2027-02-06","2027-02-07","2027-03-09","2027-03-10","2027-03-11","2027-03-12","2027-03-26","2027-03-28","2027-05-01","2027-05-06","2027-05-17","2027-05-18","2027-05-20","2027-06-01","2027-06-06","2027-08-14","2027-08-17","2027-12-24","2027-12-25"];
+const CYC=["P","P","S","S","M","M","L","L"],EPOCH=Date.UTC(2026,10,1),DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+const GROUPS=["ROTASI","TETAP","NONSHIFT","MIKRO_ROTASI","MIKRO_TETAP"],ABS=["CT","SKT","IZN","IB","DL"],CODES=["P","S","M","L","B","#",...ABS];
+const KEY="atlm_v4",$=id=>document.getElementById(id);
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0"),f=n=>String(Math.round(n*10)/10);
+let S,tab="jadwal",ed=null,AC={};
+
+function seed(){
+  const staff=SEED.staff.map((s,i)=>({id:"st-"+(i+1),name:"Petugas "+(i+1),short:"STF-"+p2(i+1),group:s[1],offset:s[0],role:"",absences:[]}));
+  const ov={};
+  SEED.days.forEach(r=>{const[d,c]=r.split(":");const ds="2026-12-"+d;ov[ds]={};c.split(",").forEach((k,i)=>{if(k!=="-")ov[ds][staff[i].id]={c:k,ot:0}})});
+  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5},thr:150,rate:7,hol:[...HOL0],roles:["Role 1","Role 2","Role 3","Role 4"],staff,ov,open:{},xot:{}};
+}
+function load(){
+  S=seed();
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.staff))S={...S,...r}}catch(e){}
+}
+function save(){AC={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3500)}
+
+/* ---------- tanggal ---------- */
+const nxt=(ym,d)=>{let[y,m]=ym.split("-").map(Number);m+=d;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+"-"+p2(m)};
+const addDay=(ds,n)=>{const[y,m,d]=ds.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const dowOf=ds=>{const[y,m,d]=ds.split("-").map(Number);return new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+const dnum=ds=>{const[y,m,d]=ds.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-EPOCH)/864e5)};
+function days(ym){
+  const[y,m]=ym.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  return Array.from({length:n},(_,i)=>{const ds=`${ym}-${p2(i+1)}`,w=dowOf(ds),h=S.hol.includes(ds);return{ds,d:i+1,w,h,red:w===0||h,sat:w===6&&!h}});
+}
+
+/* ---------- shift ---------- */
+// Sambungan siklus ROTASI setelah 31 Des 2026, dibaca dari kode 30-31 Des.
+function anchorOff(st){
+  if(st.id in AC)return AC[st.id];
+  const g=d=>S.ov["2026-12-"+d]?.[st.id]?.c,a=g(30),b=g(31);
+  const pm={PP:1,PS:2,SS:3,SM:4,MM:5,ML:6,LL:7,LP:0},sm={P:0,S:2,M:4,L:6};
+  let pos=pm[(a||"")+(b||"")];
+  if(pos===undefined&&b)pos=sm[b];
+  return AC[st.id]=pos===undefined?null:(((pos-dnum("2026-12-31"))%8)+8)%8;
+}
+function absOn(st,ds){
+  const w=dowOf(ds);
+  for(const a of st.absences||[])if(ds>=a.s&&ds<=a.e&&!(a.t==="IB"&&w!==5&&w!==6))return a.t;
+  return null;
+}
+function base(st,ds){
+  const a=absOn(st,ds);if(a)return a;
+  const w=dowOf(ds),h=S.hol.includes(ds),g=st.group;
+  if(g==="TETAP")return(w===0||w===6||h)?"L":"P";
+  if(g==="NONSHIFT"||g==="MIKRO_TETAP")return(w===0||h)?"L":"P";
+  if(g==="MIKRO_ROTASI")return(w===0||h)?"L":["P","P","S","S","P","L"][(((dnum(ds)+(+st.offset||0))%6)+6)%6];
+  let off=+st.offset||0;
+  if(ds>="2027-01-01"){const a2=anchorOff(st);if(a2!==null)off=a2}
+  return CYC[(((dnum(ds)+off)%8)+8)%8];
+}
+const eff=(st,ds)=>S.ov[ds]?.[st.id]?.c||base(st,ds);
+const mainStaff=()=>S.staff.filter(s=>!s.group.startsWith("MIKRO"));
+const quota=d=>({P:d.red?S.q.oth:d.sat?S.q.sat:S.q.wd,S:S.q.oth,M:S.q.oth});
+
+/* ---------- hitungan jam, hak L, lembur (jam dalam satuan 0,1 jam = bilangan bulat) ---------- */
+function hrs10(st,c){
+  if(!["P","S","M","B"].includes(c))return 0;
+  if(st.group==="TETAP")return 85;
+  if(st.group==="NONSHIFT"||st.group==="MIKRO_TETAP")return 70;
+  return c==="M"?100:70;
+}
+function mmBlocks(cs){let b=0,i=0;while(i<cs.length){if(cs[i]==="M"){if(cs[i+1]==="M"){b+=1;i+=2}else{b+=.5;i++}}else i++}return b}
+function metrics(st,ym){
+  const D=days(ym),cs=D.map(d=>eff(st,d.ds)),c={P:0,S:0,M:0,L:0,"#":0,X:0};
+  let h=0;
+  D.forEach((d,i)=>{const k=cs[i];if(k in c)c[k]++;else c.X++;h+=hrs10(st,k)+Math.round((S.ov[d.ds]?.[st.id]?.ot||0)*10)});
+  h+=Math.round((S.xot[ym]?.[st.id]||0)*10);              // jam tambahan manual sudah masuk jam aktual
+  const ot10=Math.max(0,h-Math.round(S.thr*10));            // lembur = jam aktual - ambang
+  const red=D.filter(d=>d.red).length,hols=D.filter(d=>d.h).length,g=st.group;
+  const hak=g==="TETAP"?D.filter(d=>d.w===6||d.red).length:(g==="NONSHIFT"||g.startsWith("MIKRO"))?red:2*mmBlocks(cs)+hols;
+  return{c,h10:h,ot10,hak};
+}
+// Saldo L berjalan per bulan. Lembur dikonversi ke L bulat; sisa jam dibawa ke bulan berikutnya.
+function ledger(st,ym){
+  let bal=0,car=0,r=null;
+  const R=Math.round(S.rate*10),y0=ym<S.startYm?ym:S.startYm,has=v=>v!==undefined&&v!==null&&v!=="";
+  for(let y=y0;y<=ym;y=nxt(y,1)){
+    const o=S.open[y]?.[st.id]||{},bIn=has(o.L)?+o.L:bal,cIn=has(o.ot)?Math.round(+o.ot*10):car;
+    const m=metrics(st,y),tot=cIn+m.ot10,earn=R>0?Math.floor(tot/R):0,cOut=tot-earn*R,used=m.c.L+m.c["#"];
+    r={y,bIn,cIn,m,earn,cOut,used,close:Math.round((bIn+m.hak+earn-used)*10)/10,oL:has(o.L),oO:has(o.ot)};
+    bal=r.close;car=cOut;
+  }
+  return r;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="p-"+tab);
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  $("mo").value=S.ym;
+  ({jadwal:rJ,rekap:rR,staf:rS,set:rP})[tab]();
+}
+const kc=c=>/^[PSML]$/.test(c)?c:c==="#"?"H":"X";
+
+function rJ(){
+  const D=days(S.ym),M=mainStaff();let low=0;
+  const foot=["P","S","M"].map(k=>`<tr><th class="nm">${k} (min)</th>${D.map(d=>{const n=M.filter(s=>eff(s,d.ds)===k).length,q=quota(d)[k];if(n<q)low++;return`<td class="${n<q?"lo":""}" title="min ${q}">${n}</td>`}).join("")}</tr>`).join("");
+  const rows=S.staff.map(st=>`<tr><th class="nm" title="${E(st.name)}">${E(st.short)}<small>${E(st.group)}</small></th>${D.map(d=>{const c=eff(st,d.ds),m=S.ov[d.ds]?.[st.id];return`<td class="c k-${kc(c)}${m?" mn":""}" data-a="cell" data-s="${st.id}" data-d="${d.ds}">${E(c)}</td>`}).join("")}</tr>`).join("");
+  $("p-jadwal").innerHTML=`<div class="bar"><button class="pri" data-a="opt">Isi kekurangan kuota</button><button data-a="rst">Reset bulan ini</button><span class="${low?"bad":"ok"}">${low?low+" slot di bawah kuota (angka merah)":"Kuota semua hari terpenuhi"}</span><span class="mu">Garis bawah hijau = diedit manual</span></div>
+  <div class="w"><table><thead><tr><th class="nm">Staf</th>${D.map(d=>`<th class="${d.red?"rd":""}">${d.d}<small>${DN[d.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`;
+}
+
+function rR(){
+  const rows=S.staff.map(st=>{
+    const r=ledger(st,S.ym),m=r.m,id=st.id,ex=S.xot[S.ym]?.[id]||"";
+    return`<tr><th class="nm" title="${E(st.name)}">${E(st.short)}</th><td>${m.c.P}</td><td>${m.c.S}</td><td>${m.c.M}</td><td>${m.c.L}</td><td>${m.c.X}</td>
+    <td>${f(m.h10/10)}</td><td><b>${f(m.ot10/10)}</b></td>
+    <td><input type="number" step="1" data-f="open" data-k="L" data-s="${id}" value="${r.bIn}" class="${r.oL?"ov":""}"></td>
+    <td>${f(m.hak)}</td><td>+${r.earn}</td><td>${r.used}</td>
+    <td class="${r.close<0?"bad":"ok"}"><b>${r.close>0?"+":""}${f(r.close)}</b></td>
+    <td><input type="number" step="0.5" data-f="open" data-k="ot" data-s="${id}" value="${f(r.cIn/10)}" class="${r.oO?"ov":""}"></td><td>${f(r.cOut/10)}</td>
+    <td><input type="number" step="0.5" min="0" data-f="xot" data-s="${id}" value="${ex}"></td></tr>`}).join("");
+  $("p-rekap").innerHTML=`<div class="bar mu">Hak L: rotasi = 2 L per blok MM + tanggal merah; tetap = Sabtu, Minggu, tanggal merah; non-rotasi = Minggu + tanggal merah. Lembur = jam aktual − ${S.thr} jam; ${S.rate} jam = 1 L (bulat, sisa dibawa). Kotak berbingkai = saldo diisi manual; kosongkan untuk kembali otomatis.</div>
+  <div class="w"><table class="r"><thead><tr><th>Staf</th><th>P</th><th>S</th><th>M</th><th>L</th><th>Absen</th><th>Jam aktual</th><th>Lembur (j)</th><th>Saldo awal (L)</th><th>Hak L</th><th>L dari lembur</th><th>L terpakai</th><th>Saldo akhir</th><th>Sisa jam awal</th><th>Sisa jam akhir</th><th>Jam tambahan</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function rS(){
+  const rows=S.staff.map((st,i)=>`<tr><td>${i+1}</td><td><input data-f="st" data-k="name" data-s="${st.id}" value="${E(st.name)}"></td><td><input size="8" data-f="st" data-k="short" data-s="${st.id}" value="${E(st.short)}"></td>
+  <td><select data-f="st" data-k="group" data-s="${st.id}">${GROUPS.map(g=>`<option${g===st.group?" selected":""}>${g}</option>`).join("")}</select></td>
+  <td><input type="number" min="0" max="7" data-f="st" data-k="offset" data-s="${st.id}" value="${+st.offset||0}"></td>
+  <td><select data-f="st" data-k="role" data-s="${st.id}"><option value="">-</option>${S.roles.map((r,j)=>`<option value="${j}"${String(st.role)===String(j)?" selected":""}>${E(r)}</option>`).join("")}</select></td>
+  <td><button data-a="delst" data-s="${st.id}">Hapus</button></td></tr>`).join("");
+  const abs=S.staff.flatMap(st=>(st.absences||[]).map((a,i)=>`<span class="chip">${E(st.short)} · ${a.t} · ${a.s} s/d ${a.e}<button data-a="delab" data-s="${st.id}" data-i="${i}" aria-label="Hapus">×</button></span>`)).join("")||'<span class="mu">Belum ada absen terjadwal.</span>';
+  $("p-staf").innerHTML=`<div class="bar"><button class="pri" data-a="addst">Tambah staf</button><span class="mu">Offset = posisi awal siklus 8 hari (P P S S M M L L). Jangan isi data pribadi di sini.</span></div>
+  <div class="w"><table class="r"><thead><tr><th>#</th><th>Nama</th><th>Singkat</th><th>Kelompok</th><th>Offset</th><th>Peran</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h2>Tambah absen / cuti</h2><div class="bar"><select id="as">${S.staff.map(s=>`<option value="${s.id}">${E(s.short)}</option>`).join("")}</select><select id="at">${ABS.map(a=>`<option>${a}</option>`).join("")}</select><input type="date" id="a1"><input type="date" id="a2"><button class="pri" data-a="addab">Tambah</button></div>
+  <div class="chips">${abs}</div>`;
+}
+
+function rP(){
+  const q=(l,p,v,s="1")=>`<label>${l}<input type="number" step="${s}" min="0" data-p="${p}" value="${v}"></label>`;
+  $("p-set").innerHTML=`<h2>Kuota minimal &amp; lembur</h2><div class="g">${q("Min Pagi hari kerja","q.wd",S.q.wd)}${q("Min Pagi Sabtu","q.sat",S.q.sat)}${q("Min P/S/M lainnya","q.oth",S.q.oth)}${q("Ambang jam / bulan","thr",S.thr,"0.5")}${q("Jam lembur = 1 L","rate",S.rate,"0.5")}<label>Mulai hitung saldo<input type="month" data-p="startYm" value="${S.startYm}"></label></div>
+  <h2>Tanggal merah / cuti bersama</h2><div class="bar"><input type="date" id="hd"><button data-a="addhol">Tambah</button><span class="mu">Daftar bawaan perlu diverifikasi terhadap SKB resmi.</span></div>
+  <div class="chips">${[...S.hol].sort().map(h=>`<span class="chip">${h}<button data-a="delhol" data-h="${h}" aria-label="Hapus ${h}">×</button></span>`).join("")}</div>
+  <h2>Peran pos tetap (satu per baris)</h2><textarea id="rl">${E(S.roles.join("\n"))}</textarea>
+  <h2>Data</h2><div class="bar"><button data-a="expj">Ekspor backup JSON</button><label class="mu">Impor (format baru atau file lama): <input type="file" id="imp" accept=".json"></label><button data-a="reset">Reset ke data awal</button></div>
+  <p class="mu">Data tersimpan di browser ini saja. Ekspor backup secara berkala.</p>`;
+}
+
+/* ---------- aksi ---------- */
+function optimize(){
+  let n=0;
+  days(S.ym).forEach(d=>{
+    const qt=quota(d),prev=addDay(d.ds,-1);
+    ["P","S"].forEach(k=>{
+      let cnt=mainStaff().filter(s=>eff(s,d.ds)===k).length;
+      if(cnt>=qt[k])return;
+      // yang saldo L-nya paling rendah (paling banyak sudah libur) diminta masuk lebih dulu; tidak melanggar L setelah Malam
+      const cand=mainStaff().filter(s=>s.group==="ROTASI"&&eff(s,d.ds)==="L"&&eff(s,prev)!=="M"&&!S.ov[d.ds]?.[s.id]).map(s=>({s,b:ledger(s,S.ym).close})).sort((a,b)=>a.b-b.b);
+      while(cnt<qt[k]&&cand.length){const{s}=cand.shift();(S.ov[d.ds]??={})[s.id]={c:k,ot:0};cnt++;n++}
+    });
+  });
+  save();render();toast(n+" hari L dikonversi untuk memenuhi kuota (hanya ke P/S, bukan M).");
+}
+function csv(){
+  const D=days(S.ym),q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const L=[["Staf","Kelompok",...D.map(d=>d.d),"P","S","M","L","Jam","Lembur","Saldo awal","Hak L","L lembur","Terpakai","Saldo akhir"].map(q).join(",")];
+  S.staff.forEach(st=>{const r=ledger(st,S.ym);L.push([st.short,st.group,...D.map(d=>eff(st,d.ds)),r.m.c.P,r.m.c.S,r.m.c.M,r.m.c.L,r.m.h10/10,r.m.ot10/10,r.bIn,r.m.hak,r.earn,r.used,r.close].map(q).join(","))});
+  dl("jadwal_"+S.ym+".csv","\ufeff"+L.join("\n"),"text/csv");
+}
+function dl(n,t,m){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importData(txt){
+  const o=JSON.parse(txt);if(!Array.isArray(o.staff))throw new Error("Format tidak dikenali");
+  if(o.staff[0]&&"shortName" in o.staff[0]){   // format file lama
+    const ov={};Object.entries(o.overrides||{}).forEach(([d,m])=>{ov[d]={};Object.entries(m).forEach(([id,x])=>{if(x.code)ov[d][id]={c:String(x.code).toUpperCase(),ot:+x.overtimeHours||0}})});
+    const xot={};Object.entries(o.manualOvertime||{}).forEach(([ym,m])=>{xot[ym]={};Object.entries(m).forEach(([id,x])=>xot[ym][id]=typeof x==="number"?x:+x.hours||0)});
+    S={...seed(),ym:o.month||S.ym,staff:o.staff.map(s=>({id:s.id,name:s.name,short:s.shortName,group:s.group,offset:s.offset,role:"",absences:(s.absences||[]).map(a=>({t:a.type,s:a.start,e:a.end}))})),ov,xot,
+      q:{wd:o.quota?.minPagiWeekday??12,sat:o.quota?.minPagiSat??7,oth:o.quota?.minOther??5},rate:o.quota?.overtimeHoursPerL||7,hol:[...new Set([...HOL0,...(o.holidays||[])])].sort()};
+  }else S={...seed(),...o};
+  save();render();toast("Data diimpor.");
+}
+const A={
+  tab:t=>{tab=t.dataset.t;render()},
+  pm:()=>{S.ym=nxt(S.ym,-1);save();render()},nm:()=>{S.ym=nxt(S.ym,1);save();render()},
+  csv,opt:optimize,
+  rst:()=>{if(!confirm("Hapus semua edit manual bulan "+S.ym+"?"))return;days(S.ym).forEach(d=>delete S.ov[d.ds]);save();render()},
+  cell:t=>{
+    ed={id:t.dataset.s,ds:t.dataset.d};const st=S.staff.find(s=>s.id===ed.id);
+    $("dt").textContent=st.short+" · "+ed.ds;
+    $("dc").innerHTML=CODES.map(c=>`<option${c===eff(st,ed.ds)?" selected":""}>${c}</option>`).join("");
+    $("do").value=S.ov[ed.ds]?.[ed.id]?.ot||"";$("dlg").showModal();
+  },
+  cellsave:()=>{(S.ov[ed.ds]??={})[ed.id]={c:$("dc").value,ot:Math.max(0,+$("do").value||0)};$("dlg").close();save();render()},
+  cellauto:()=>{if(S.ov[ed.ds])delete S.ov[ed.ds][ed.id];$("dlg").close();save();render()},
+  cellx:()=>$("dlg").close(),
+  addst:()=>{const n=S.staff.length+1;S.staff.push({id:"st-"+Date.now(),name:"Petugas "+n,short:"STF-"+p2(n),group:"ROTASI",offset:0,role:"",absences:[]});save();render()},
+  delst:t=>{if(!confirm("Hapus staf ini beserta jadwalnya?"))return;S.staff=S.staff.filter(s=>s.id!==t.dataset.s);save();render()},
+  addab:()=>{const s=S.staff.find(x=>x.id===$("as").value),a=$("a1").value,b=$("a2").value||$("a1").value;if(!s||!a||b<a)return toast("Isi tanggal mulai dan selesai dengan benar.");(s.absences??=[]).push({t:$("at").value,s:a,e:b});save();render()},
+  delab:t=>{S.staff.find(s=>s.id===t.dataset.s).absences.splice(+t.dataset.i,1);save();render()},
+  addhol:()=>{const v=$("hd").value;if(v&&!S.hol.includes(v)){S.hol.push(v);save();render()}},
+  delhol:t=>{S.hol=S.hol.filter(h=>h!==t.dataset.h);save();render()},
+  expj:()=>dl("backup_atlm_"+S.ym+".json",JSON.stringify(S,null,1),"application/json"),
+  reset:()=>{if(confirm("Reset semua data ke data awal? Ekspor backup dulu.")){localStorage.removeItem(KEY);load();render()}}
+};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a])A[t.dataset.a](t)});
+document.addEventListener("change",e=>{
+  const t=e.target,v=t.value;
+  if(t.id==="mo"&&v){S.ym=v;save();return render()}
+  if(t.id==="rl"){S.roles=v.split("\n").map(x=>x.trim()).filter(Boolean);save();return render()}
+  if(t.id==="imp"){const fl=t.files[0];if(!fl)return;fl.text().then(importData).catch(x=>toast("Gagal impor: "+x.message));return}
+  const id=t.dataset.s;
+  if(t.dataset.p){const k=t.dataset.p.split(".");let o=S;while(k.length>1)o=o[k.shift()];o[k[0]]=t.type==="number"?Math.max(0,+v||0):v;save();return render()}
+  if(t.dataset.f==="st"){const st=S.staff.find(s=>s.id===id);st[t.dataset.k]=t.dataset.k==="offset"?(+v||0):v;save();return render()}
+  if(t.dataset.f==="open"){const o=((S.open[S.ym]??={})[id]??={});if(v==="")delete o[t.dataset.k];else o[t.dataset.k]=+v;save();return render()}
+  if(t.dataset.f==="xot"){const o=(S.xot[S.ym]??={});if(v===""||+v<=0)delete o[id];else o[id]=+v;save();render()}
+});
+load();render();
+</script>
+</body>
+</html>
