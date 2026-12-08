@@ -88,6 +88,15 @@ textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;ba
     <button class="pri" data-a="cellsave">Simpan</button>
   </menu>
 </dialog>
+<dialog id="dsw">
+  <b>Tukar jadwal</b>
+  <label for="sd">Tanggal</label><input type="date" id="sd">
+  <label for="sa">Staf A</label><select id="sa"></select>
+  <label for="sb">Staf B</label><select id="sb"></select>
+  <label for="sr">Alasan</label><select id="sr"></select>
+  <p id="si" class="mu"></p>
+  <menu><button data-a="swx">Batal</button><button class="pri" data-a="swsave">Simpan</button></menu>
+</dialog>
 <div id="toast" role="status"></div>
 <script>
 const SEED={"staff":[[0,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""]],"days":["01:P,P,P,P,P,P,P,P,S,L,P,S,M,M,L,P,S,S,M,L,P,P,CT,S,L,S,P,P,P,M,S","02:P,P,P,P,P,P,P,P,S,L,P,S,M,M,L,P,S,S,M,L,P,P,CT,S,L,S,P,P,P,M,S","03:P,P,P,P,P,P,P,P,P,P,L,P,M,M,M,P,P,L,S,S,P,L,CT,B,L,S,L,P,P,M,S","04:P,P,P,P,P,P,P,M,S,P,P,IB,L,L,L,M,S,P,B,IB,P,P,CT,M,P,M,L,S,P,L,S","05:L,L,L,L,L,P,P,M,L,S,S,IB,L,L,L,M,S,P,L,IB,L,B,CT,M,P,M,S,L,P,L,L","06:L,L,L,L,L,L,L,L,M,S,S,M,L,L,P,L,B,S,L,M,L,P,CT,L,S,L,M,P,L,L,P","07:P,P,P,P,P,P,P,L,M,L,S,M,CT,P,P,L,L,S,P,M,P,P,CT,L,S,L,M,S,P,P,B","08:P,P,P,P,P,P,P,P,L,P,L,L,CT,P,S,P,M,L,M,L,P,S,CT,P,B,P,L,M,S,S,M","09:P,P,P,P,P,P,P,P,L,S,P,L,CT,L,S,P,M,P,M,L,S,L,CT,P,L,P,L,M,S,B,M","10:P,P,P,P,P,P,P,P,P,M,M,P,P,B,L,S,L,M,L,L,S,P,CT,S,L,S,P,L,M,L,L","11:P,P,P,P,P,P,P,P,P,M,M,IB,S,S,P,B,L,M,L,IB,L,P,CT,S,P,S,P,L,M,L,L","12:L,L,L,L,L,P,P,L,S,L,L,IB,M,S,P,M,P,L,L,IB,L,M,CT,L,S,L,B,S,L,M,P","13:L,L,L,L,L,L,L,P,S,L,L,S,M,L,B,M,L,L,P,P,P,M,CT,S,S,L,L,L,L,M,L","14:P,P,P,P,CT,P,P,L,L,P,P,M,L,M,S,L,S,P,S,P,B,L,CT,M,L,S,M,P,P,L,P","15:P,P,P,P,CT,P,P,P,S,P,P,M,L,M,L,L,S,P,S,P,L,L,CT,M,P,B,M,P,L,L,S","16:P,P,P,P,CT,P,P,P,M,S,B,L,P,L,P,P,L,S,L,P,M,L,CT,L,M,M,L,P,S,P,S","17:P,P,P,P,CT,P,P,P,M,S,L,L,P,L,P,P,P,S,P,S,M,P,CT,L,M,M,L,P,S,P,B","18:P,P,P,P,CT,P,P,P,L,L,M,IB,S,P,P,S,M,B,P,IB,L,S,CT,P,L,L,P,M,L,S,M","19:L,L,L,L,L,P,CT,P,L,P,M,IB,S,P,L,S,M,L,L,IB,L,S,CT,P,L,L,P,M,B,M,M","20:L,L,L,L,L,L,L,L,L,M,L,S,M,L,L,L,L,P,P,L,P,M,CT,B,S,S,M,L,S,M,L","21:P,P,P,P,P,P,P,P,P,M,L,S,M,P,P,P,L,S,P,P,P,M,CT,S,S,L,M,L,B,L,L","22:P,P,P,P,P,P,P,P,P,L,P,S,L,P,S,P,P,S,M,P,L,L,CT,M,S,B,L,P,M,L,L","23:P,P,P,P,P,P,P,P,S,L,P,B,L,P,S,S,P,L,M,P,M,L,CT,M,L,P,L,L,M,P,S","24:L,L,L,L,L,L,L,P,L,L,L,S,L,S,M,M,B,P,L,P,M,L,CT,L,P,M,P,S,L,P,S","25:L,L,L,L,L,L,L,L,S,P,S,IB,S,L,M,M,L,P,L,IB,L,P,CT,L,P,M,P,S,L,S,B","26:L,L,L,L,L,CT,CT,M,M,S,S,IB,B,M,L,L,S,P,P,IB,L,S,CT,P,P,L,S,L,P,S,M","27:L,L,L,L,L,L,L,M,M,S,B,L,P,M,L,L,S,S,L,L,P,L,CT,P,L,L,S,P,S,B,M","28:P,CT,P,P,P,P,P,L,L,M,S,M,L,L,P,P,M,M,CT,M,S,P,CT,S,P,P,M,P,S,M,L","29:P,CT,P,P,P,P,P,L,L,M,M,M,L,L,P,P,M,M,CT,M,S,P,CT,S,P,P,M,S,M,M,L","30:P,CT,P,P,P,P,P,P,P,L,M,L,P,P,S,S,L,L,CT,L,M,S,CT,M,S,S,L,S,M,L,P","31:P,CT,P,P,P,P,P,P,P,L,L,L,P,P,S,S,L,L,CT,L,M,S,CT,M,S,S,L,M,L,L,P"]};
@@ -104,7 +113,7 @@ function seed(){
   const staff=SEED.staff.map((s,i)=>({id:"st-"+(i+1),name:"Petugas "+(i+1),short:"STF-"+p2(i+1),group:s[1],offset:s[0],role:"",absences:[]}));
   const ov={};
   SEED.days.forEach(r=>{const[d,c]=r.split(":");const ds="2026-12-"+d;ov[ds]={};c.split(",").forEach((k,i)=>{if(k!=="-")ov[ds][staff[i].id]={c:k,ot:0}})});
-  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5},thr:150,rate:7,hol:[...HOL0],roles:["Role 1","Role 2","Role 3","Role 4"],staff,ov,open:{},xot:{}};
+  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5},thr:150,rate:7,hol:[...HOL0],swaps:[],notes:[],roles:["Role 1","Role 2","Role 3","Role 4"],staff,ov,open:{},xot:{}};
 }
 function load(){
   S=seed();
@@ -168,7 +177,9 @@ function metrics(st,ym){
   const ot10=Math.max(0,h-Math.round(S.thr*10));            // lembur = jam aktual - ambang
   const red=D.filter(d=>d.red).length,hols=D.filter(d=>d.h).length,g=st.group;
   const hak=g==="TETAP"?D.filter(d=>d.w===6||d.red).length:(g==="NONSHIFT"||g.startsWith("MIKRO"))?red:2*mmBlocks(cs)+hols;
-  return{c,h10:h,ot10,hak};
+  let adj=0;  // tukar dengan alasan diperbolehkan: perubahan jumlah L akibat tukar tidak memengaruhi saldo
+  for(const w of S.swaps)if(w.free&&w.ds.startsWith(ym)&&(w.a===st.id||w.b===st.id)){const mine=w.a===st.id?w.ca:w.cb,got=w.a===st.id?w.cb:w.ca;adj+=(got==="L"?1:0)-(mine==="L"?1:0)}
+  return{c,h10:h,ot10,hak,adj};
 }
 // Saldo L berjalan per bulan. Lembur dikonversi ke L bulat; sisa jam dibawa ke bulan berikutnya.
 function ledger(st,ym){
@@ -176,7 +187,7 @@ function ledger(st,ym){
   const R=Math.round(S.rate*10),y0=ym<S.startYm?ym:S.startYm,has=v=>v!==undefined&&v!==null&&v!=="";
   for(let y=y0;y<=ym;y=nxt(y,1)){
     const o=S.open[y]?.[st.id]||{},bIn=has(o.L)?+o.L:bal,cIn=has(o.ot)?Math.round(+o.ot*10):car;
-    const m=metrics(st,y),tot=cIn+m.ot10,earn=R>0?Math.floor(tot/R):0,cOut=tot-earn*R,used=m.c.L+m.c["#"];
+    const m=metrics(st,y),tot=cIn+m.ot10,earn=R>0?Math.floor(tot/R):0,cOut=tot-earn*R,used=m.c.L+m.c["#"]-m.adj;
     r={y,bIn,cIn,m,earn,cOut,used,close:Math.round((bIn+m.hak+earn-used)*10)/10,oL:has(o.L),oO:has(o.ot)};
     bal=r.close;car=cOut;
   }
@@ -196,10 +207,24 @@ function rJ(){
   const D=days(S.ym),M=mainStaff();let low=0;
   const foot=["P","S","M"].map(k=>`<tr><th class="nm">${k} (min)</th>${D.map(d=>{const n=M.filter(s=>eff(s,d.ds)===k).length,q=quota(d)[k];if(n<q)low++;return`<td class="${n<q?"lo":""}" title="min ${q}">${n}</td>`}).join("")}</tr>`).join("");
   const rows=S.staff.map(st=>`<tr><th class="nm" title="${E(st.name)}">${E(st.short)}<small>${E(st.group)}</small></th>${D.map(d=>{const c=eff(st,d.ds),m=S.ov[d.ds]?.[st.id];return`<td class="c k-${kc(c)}${m?" mn":""}" data-a="cell" data-s="${st.id}" data-d="${d.ds}">${E(c)}</td>`}).join("")}</tr>`).join("");
-  $("p-jadwal").innerHTML=`<div class="bar"><button class="pri" data-a="opt">Isi kekurangan kuota</button><button data-a="rst">Reset bulan ini</button><span class="${low?"bad":"ok"}">${low?low+" slot di bawah kuota (angka merah)":"Kuota semua hari terpenuhi"}</span><span class="mu">Garis bawah hijau = diedit manual</span></div>
-  <div class="w"><table><thead><tr><th class="nm">Staf</th>${D.map(d=>`<th class="${d.red?"rd":""}">${d.d}<small>${DN[d.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  $("p-jadwal").innerHTML=`<div class="bar"><button class="pri" data-a="opt">Isi kekurangan kuota</button><button data-a="rst">Reset bulan ini</button><button data-a="swap">Tukar jadwal</button><span class="${low?"bad":"ok"}">${low?low+" slot di bawah kuota (angka merah)":"Kuota semua hari terpenuhi"}</span><span class="mu">Garis bawah hijau = diedit manual</span></div>
+  <div class="w"><table><thead><tr><th class="nm">Staf</th>${D.map(d=>`<th class="${d.red?"rd":""}">${d.d}<small>${DN[d.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>${extra()}`;
 }
 
+const SWR=[["Cuti",1],["Sakit",1],["Izin",1],["Workshop",1],["Rapat",1],["Dinas Luar",1],["Alasan lain (diperbolehkan)",1],["Tukar pribadi",0]];
+const NT=["L","CT","SKT","IZN","IB","DL","TUKAR"],sh=id=>S.staff.find(s=>s.id===id)?.short||"?";
+function swInfo(){
+  const d=$("sd").value,a=S.staff.find(s=>s.id===$("sa").value),b=S.staff.find(s=>s.id===$("sb").value),r=SWR[+$("sr").value];
+  if(d&&a&&b&&r)$("si").textContent=`${a.short}: ${eff(a,d)} ↔ ${b.short}: ${eff(b,d)}. ${r[1]?"Saldo L tidak berubah.":"Saldo L ikut berubah sesuai jumlah L masing-masing."}`;
+}
+function extra(){
+  const sw=S.swaps.filter(w=>w.ds.startsWith(S.ym)).map(w=>`<span class="chip">${w.ds.slice(8)} · ${E(sh(w.a))} ${E(w.ca)}↔${E(w.cb)} ${E(sh(w.b))} · ${E(w.why)} · ${w.free?"saldo tetap":"saldo berubah"}<button data-a="delsw" data-i="${w.id}" aria-label="Batalkan tukar">×</button></span>`).join("")||'<span class="mu">Belum ada tukar bulan ini.</span>';
+  const nt=S.notes.map(n=>`<tr><td>${E(sh(n.s))}</td><td>${n.t}</td><td>${n.a}${n.b!==n.a?" s/d "+n.b:""}</td><td>${E(n.x)}</td><td>${n.done?'<span class="ok">Terpasang</span>':'<span class="bad">Belum</span>'}</td><td>${n.done?"":`<button data-a="ntapply" data-i="${n.id}">${n.t==="TUKAR"?"Tandai selesai":"Pasang ke jadwal"}</button> `}<button data-a="ntdel" data-i="${n.id}">Hapus</button></td></tr>`).join("");
+  return`<h2>Tukar jadwal bulan ini</h2><div class="chips">${sw}</div>
+  <h2>Catatan pesanan cuti / libur / tukar</h2>
+  <div class="bar"><select id="ns">${S.staff.map(s=>`<option value="${s.id}">${E(s.short)}</option>`).join("")}</select><select id="nt">${NT.map(t=>`<option>${t}</option>`).join("")}</select><input type="date" id="n1"><input type="date" id="n2"><input id="nx" placeholder="Keterangan" size="24"><button class="pri" data-a="ntadd">Simpan catatan</button></div>
+  ${nt?`<div class="w" style="max-height:none"><table class="r"><thead><tr><th>Staf</th><th>Jenis</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th></th></tr></thead><tbody>${nt}</tbody></table></div>`:'<span class="mu">Belum ada catatan.</span>'}`;
+}
 function rR(){
   const rows=S.staff.map(st=>{
     const r=ledger(st,S.ym),m=r.m,id=st.id,ex=S.xot[S.ym]?.[id]||"";
@@ -283,6 +308,30 @@ const A={
   cellsave:()=>{(S.ov[ed.ds]??={})[ed.id]={c:$("dc").value,ot:Math.max(0,+$("do").value||0)};$("dlg").close();save();render()},
   cellauto:()=>{if(S.ov[ed.ds])delete S.ov[ed.ds][ed.id];$("dlg").close();save();render()},
   cellx:()=>$("dlg").close(),
+  swap:()=>{const o=mainStaff().map(s=>`<option value="${s.id}">${E(s.short)}</option>`).join("");$("sa").innerHTML=o;$("sb").innerHTML=o;$("sb").selectedIndex=Math.min(1,mainStaff().length-1);$("sr").innerHTML=SWR.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join("");$("sd").value=S.ym+"-01";swInfo();$("dsw").showModal()},
+  swx:()=>$("dsw").close(),
+  swsave:()=>{
+    const d=$("sd").value,a=$("sa").value,b=$("sb").value,r=SWR[+$("sr").value],A=S.staff.find(s=>s.id===a),B=S.staff.find(s=>s.id===b);
+    if(!d||!A||!B||a===b)return toast("Pilih tanggal dan dua staf yang berbeda.");
+    const ca=eff(A,d),cb=eff(B,d);if(ca===cb)return toast("Kode kedua staf sama, tidak ada yang ditukar.");
+    const m=(S.ov[d]??={});
+    S.swaps.push({id:Date.now(),ds:d,a,b,ca,cb,pa:m[a]?{...m[a]}:null,pb:m[b]?{...m[b]}:null,why:r[0],free:!!r[1]});
+    m[a]={c:cb,ot:m[a]?.ot||0};m[b]={c:ca,ot:m[b]?.ot||0};
+    $("dsw").close();save();render();toast("Tukar tersimpan.");
+  },
+  delsw:t=>{
+    const w=S.swaps.find(x=>String(x.id)===t.dataset.i);if(!w)return;
+    const m=(S.ov[w.ds]??={});w.pa?m[w.a]=w.pa:delete m[w.a];w.pb?m[w.b]=w.pb:delete m[w.b];
+    S.swaps=S.swaps.filter(x=>x!==w);save();render();
+  },
+  ntadd:()=>{const a=$("n1").value,b=$("n2").value||a;if(!a||b<a)return toast("Isi tanggal mulai dan selesai dengan benar.");S.notes.push({id:Date.now(),s:$("ns").value,t:$("nt").value,a,b,x:$("nx").value.trim(),done:false});save();render()},
+  ntapply:t=>{
+    const n=S.notes.find(x=>String(x.id)===t.dataset.i);if(!n)return;
+    if(n.t==="L"){let d=n.a;for(let i=0;i<62&&d<=n.b;i++,d=addDay(d,1))(S.ov[d]??={})[n.s]={c:"L",ot:0}}
+    else if(n.t!=="TUKAR")S.staff.find(s=>s.id===n.s)?.absences.push({t:n.t,s:n.a,e:n.b});
+    n.done=true;save();render();
+  },
+  ntdel:t=>{S.notes=S.notes.filter(x=>String(x.id)!==t.dataset.i);save();render()},
   addst:()=>{const n=S.staff.length+1;S.staff.push({id:"st-"+Date.now(),name:"Petugas "+n,short:"STF-"+p2(n),group:"ROTASI",offset:0,role:"",absences:[]});save();render()},
   delst:t=>{if(!confirm("Hapus staf ini beserta jadwalnya?"))return;S.staff=S.staff.filter(s=>s.id!==t.dataset.s);save();render()},
   addab:()=>{const s=S.staff.find(x=>x.id===$("as").value),a=$("a1").value,b=$("a2").value||$("a1").value;if(!s||!a||b<a)return toast("Isi tanggal mulai dan selesai dengan benar.");(s.absences??=[]).push({t:$("at").value,s:a,e:b});save();render()},
@@ -295,6 +344,7 @@ const A={
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a])A[t.dataset.a](t)});
 document.addEventListener("change",e=>{
   const t=e.target,v=t.value;
+  if(["sd","sa","sb","sr"].includes(t.id))return swInfo();
   if(t.id==="mo"&&v){S.ym=v;save();return render()}
   if(t.id==="rl"){S.roles=v.split("\n").map(x=>x.trim()).filter(Boolean);save();return render()}
   if(t.id==="imp"){const fl=t.files[0];if(!fl)return;fl.text().then(importData).catch(x=>toast("Gagal impor: "+x.message));return}
