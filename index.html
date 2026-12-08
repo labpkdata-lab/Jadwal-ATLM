@@ -37,6 +37,7 @@ td.c{min-width:28px;cursor:pointer;font-weight:600}
 td.c:hover{outline:2px solid var(--ac);outline-offset:-2px}
 td.mn{box-shadow:inset 0 -2px var(--ac)}
 .k-P{background:var(--P)}.k-S{background:var(--S)}.k-M{background:var(--M)}.k-L{background:var(--L)}.k-H{background:var(--H)}.k-X{background:var(--X)}
+td.cad{background-image:repeating-linear-gradient(135deg,transparent 0 4px,#0003 4px 5px)}
 tfoot td,tfoot th{position:sticky;bottom:0;background:var(--sf)}
 td.lo{color:var(--bad);font-weight:700}
 .r td:first-child,.r th:first-child{text-align:left}
@@ -71,7 +72,8 @@ textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;ba
   <button data-a="pm" aria-label="Bulan sebelumnya">‹</button>
   <input type="month" id="mo" aria-label="Bulan">
   <button data-a="nm" aria-label="Bulan berikutnya">›</button>
-  <button data-a="csv">Ekspor CSV</button>
+  <button data-a="csvj">CSV Jadwal</button>
+  <button data-a="csvr">CSV Rekap</button>
 </header>
 <main>
   <section id="p-jadwal"></section>
@@ -84,6 +86,8 @@ textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;ba
   <b id="dt"></b>
   <label for="dc">Kode</label><select id="dc"></select>
   <label for="do">Jam lembur tambahan (hari ini)</label><input id="do" type="number" step="0.5" min="0">
+  <label for="dp">Pos (opsional, menimpa otomatis)</label><input id="dp" size="8">
+  <label><input type="checkbox" id="dcl"> Dipanggil (CAD yang benar-benar masuk)</label>
   <menu>
     <button data-a="cellauto">Kembali otomatis</button>
     <button data-a="cellx">Batal</button>
@@ -104,24 +108,27 @@ textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;ba
 const SEED={"staff":[[0,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""],[1,"ROTASI",""],[2,"ROTASI",""],[3,"ROTASI",""],[4,"ROTASI",""],[5,"ROTASI",""],[6,"ROTASI",""],[7,"ROTASI",""],[0,"ROTASI",""]],"days":["01:P,P,P,P,P,P,P,P,S,L,P,S,M,M,L,P,S,S,M,L,P,P,CT,S,L,S,P,P,P,M,S","02:P,P,P,P,P,P,P,P,S,L,P,S,M,M,L,P,S,S,M,L,P,P,CT,S,L,S,P,P,P,M,S","03:P,P,P,P,P,P,P,P,P,P,L,P,M,M,M,P,P,L,S,S,P,L,CT,B,L,S,L,P,P,M,S","04:P,P,P,P,P,P,P,M,S,P,P,IB,L,L,L,M,S,P,B,IB,P,P,CT,M,P,M,L,S,P,L,S","05:L,L,L,L,L,P,P,M,L,S,S,IB,L,L,L,M,S,P,L,IB,L,B,CT,M,P,M,S,L,P,L,L","06:L,L,L,L,L,L,L,L,M,S,S,M,L,L,P,L,B,S,L,M,L,P,CT,L,S,L,M,P,L,L,P","07:P,P,P,P,P,P,P,L,M,L,S,M,CT,P,P,L,L,S,P,M,P,P,CT,L,S,L,M,S,P,P,B","08:P,P,P,P,P,P,P,P,L,P,L,L,CT,P,S,P,M,L,M,L,P,S,CT,P,B,P,L,M,S,S,M","09:P,P,P,P,P,P,P,P,L,S,P,L,CT,L,S,P,M,P,M,L,S,L,CT,P,L,P,L,M,S,B,M","10:P,P,P,P,P,P,P,P,P,M,M,P,P,B,L,S,L,M,L,L,S,P,CT,S,L,S,P,L,M,L,L","11:P,P,P,P,P,P,P,P,P,M,M,IB,S,S,P,B,L,M,L,IB,L,P,CT,S,P,S,P,L,M,L,L","12:L,L,L,L,L,P,P,L,S,L,L,IB,M,S,P,M,P,L,L,IB,L,M,CT,L,S,L,B,S,L,M,P","13:L,L,L,L,L,L,L,P,S,L,L,S,M,L,B,M,L,L,P,P,P,M,CT,S,S,L,L,L,L,M,L","14:P,P,P,P,CT,P,P,L,L,P,P,M,L,M,S,L,S,P,S,P,B,L,CT,M,L,S,M,P,P,L,P","15:P,P,P,P,CT,P,P,P,S,P,P,M,L,M,L,L,S,P,S,P,L,L,CT,M,P,B,M,P,L,L,S","16:P,P,P,P,CT,P,P,P,M,S,B,L,P,L,P,P,L,S,L,P,M,L,CT,L,M,M,L,P,S,P,S","17:P,P,P,P,CT,P,P,P,M,S,L,L,P,L,P,P,P,S,P,S,M,P,CT,L,M,M,L,P,S,P,B","18:P,P,P,P,CT,P,P,P,L,L,M,IB,S,P,P,S,M,B,P,IB,L,S,CT,P,L,L,P,M,L,S,M","19:L,L,L,L,L,P,CT,P,L,P,M,IB,S,P,L,S,M,L,L,IB,L,S,CT,P,L,L,P,M,B,M,M","20:L,L,L,L,L,L,L,L,L,M,L,S,M,L,L,L,L,P,P,L,P,M,CT,B,S,S,M,L,S,M,L","21:P,P,P,P,P,P,P,P,P,M,L,S,M,P,P,P,L,S,P,P,P,M,CT,S,S,L,M,L,B,L,L","22:P,P,P,P,P,P,P,P,P,L,P,S,L,P,S,P,P,S,M,P,L,L,CT,M,S,B,L,P,M,L,L","23:P,P,P,P,P,P,P,P,S,L,P,B,L,P,S,S,P,L,M,P,M,L,CT,M,L,P,L,L,M,P,S","24:L,L,L,L,L,L,L,P,L,L,L,S,L,S,M,M,B,P,L,P,M,L,CT,L,P,M,P,S,L,P,S","25:L,L,L,L,L,L,L,L,S,P,S,IB,S,L,M,M,L,P,L,IB,L,P,CT,L,P,M,P,S,L,S,B","26:L,L,L,L,L,CT,CT,M,M,S,S,IB,B,M,L,L,S,P,P,IB,L,S,CT,P,P,L,S,L,P,S,M","27:L,L,L,L,L,L,L,M,M,S,B,L,P,M,L,L,S,S,L,L,P,L,CT,P,L,L,S,P,S,B,M","28:P,CT,P,P,P,P,P,L,L,M,S,M,L,L,P,P,M,M,CT,M,S,P,CT,S,P,P,M,P,S,M,L","29:P,CT,P,P,P,P,P,L,L,M,M,M,L,L,P,P,M,M,CT,M,S,P,CT,S,P,P,M,S,M,M,L","30:P,CT,P,P,P,P,P,P,P,L,M,L,P,P,S,S,L,L,CT,L,M,S,CT,M,S,S,L,S,M,L,P","31:P,CT,P,P,P,P,P,P,P,L,L,L,P,P,S,S,L,L,CT,L,M,S,CT,M,S,S,L,M,L,L,P"]};
 // Daftar libur bawaan: PERLU DIVERIFIKASI terhadap SKB resmi. Bisa diubah di Pengaturan.
 const HOL0=["2026-12-24","2026-12-25","2027-01-01","2027-01-05","2027-02-06","2027-02-07","2027-03-09","2027-03-10","2027-03-11","2027-03-12","2027-03-26","2027-03-28","2027-05-01","2027-05-06","2027-05-17","2027-05-18","2027-05-20","2027-06-01","2027-06-06","2027-08-14","2027-08-17","2027-12-24","2027-12-25"];
+const DEF_SM="IGD1,LP1,LP2,IGD2,LP3",DEF_POS="V,H1,SR1,SR2,K1,U,PS,SP1,P1,K2,P2,SP2",DEF_RULES={"st-1":"NT","st-2":"SR1!","st-3":"NT@1-10;V@11-31;>H1,K1","st-4":"K2!","st-5":"K1","st-21":"V@1-10"};
 const CYC=["P","P","S","S","M","M","L","L"],EPOCH=Date.UTC(2026,10,1),DN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 const GROUPS=["ROTASI","TETAP","NONSHIFT","MIKRO_ROTASI","MIKRO_TETAP"],ABS=["CT","SKT","IZN","IB","DL"],CODES=["P","S","M","L","B","#",...ABS];
 const KEY="atlm_v4",$=id=>document.getElementById(id);
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0"),f=n=>String(Math.round(n*10)/10);
-let S,tab="jadwal",ed=null,AC={};
+let S,tab="jadwal",ed=null,AC={},CC={};
 
 function seed(){
-  const staff=SEED.staff.map((s,i)=>({id:"st-"+(i+1),name:"Petugas "+(i+1),short:"STF-"+p2(i+1),group:s[1],offset:s[0],role:"",absences:[]}));
+  const staff=SEED.staff.map((s,i)=>({id:"st-"+(i+1),name:"Petugas "+(i+1),short:"STF-"+p2(i+1),group:s[1],offset:s[0],rule:DEF_RULES["st-"+(i+1)]||"",absences:[]}));
   const ov={};
   SEED.days.forEach(r=>{const[d,c]=r.split(":");const ds="2026-12-"+d;ov[ds]={};c.split(",").forEach((k,i)=>{if(k!=="-")ov[ds][staff[i].id]={c:k,ot:0}})});
-  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5},thr:150,rate:7,hol:[...HOL0],swaps:[],notes:[],handovers:[],lokasi:["Lab Utama","IGD / Satelit","Mikrobiologi"],roles:["Role 1","Role 2","Role 3","Role 4"],staff,ov,open:{},xot:{}};
+  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5,s:5,m:3},thr:150,rate:7,hol:[...HOL0],swaps:[],notes:[],handovers:[],lokasi:["Lab Utama","IGD / Satelit","Mikrobiologi"],posList:DEF_POS,posSM:DEF_SM,cadFrom:"2027-01",staff,ov,open:{},xot:{}};
 }
 function load(){
   S=seed();
   try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.staff))S={...S,...r}}catch(e){}
+  S.staff.forEach(s=>{if(s.rule===undefined)s.rule=DEF_RULES[s.id]||""});if(!S.posList)S.posList=DEF_POS;if(!S.posSM)S.posSM=DEF_SM;if(!S.cadFrom)S.cadFrom="2027-01";if(S.cadV!==2){S.cadV=2;S.cadFrom="2027-01"}   // sekali: on call dihitung L mulai Januari 2027if(S.q.s===undefined)S.q.s=5;if(S.q.m===undefined)S.q.m=3;
+  S.staff.forEach(s=>{if(s.id==="st-3"&&s.rule==="NT@1-10;V@11-31")s.rule=DEF_RULES["st-3"]});
 }
-function save(){AC={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){AC={};CC={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3500)}
 
 /* ---------- tanggal ---------- */
@@ -161,7 +168,7 @@ function base(st,ds){
 }
 const eff=(st,ds)=>S.ov[ds]?.[st.id]?.c||base(st,ds);
 const mainStaff=()=>S.staff.filter(s=>!s.group.startsWith("MIKRO"));
-const quota=d=>({P:d.red?S.q.oth:d.sat?S.q.sat:S.q.wd,S:S.q.oth,M:S.q.oth});
+const quota=d=>({P:d.red?S.q.oth:d.sat?S.q.sat:S.q.wd,S:S.q.s,M:S.q.m});
 
 /* ---------- hitungan jam, hak L, lembur (jam dalam satuan 0,1 jam = bilangan bulat) ---------- */
 function hrs10(st,c){
@@ -175,13 +182,15 @@ function metrics(st,ym){
   const D=days(ym),cs=D.map(d=>eff(st,d.ds)),c={P:0,S:0,M:0,L:0,"#":0,X:0};
   let h=0;
   D.forEach((d,i)=>{const k=cs[i];if(k in c)c[k]++;else c.X++;h+=hrs10(st,k)+Math.round((S.ov[d.ds]?.[st.id]?.ot||0)*10)});
+  const cm=ym>=(S.cadFrom||"0000-00")?cadMap(ym):{};let cadN=0;   // on call yang tidak dipanggil: jam tidak dihitung, memakai 1 L
+  D.forEach((d,i)=>{if(cm[d.ds]?.[st.id]){cadN++;h-=hrs10(st,cs[i])}});
   h+=Math.round((S.xot[ym]?.[st.id]||0)*10);              // jam tambahan manual sudah masuk jam aktual
   const ot10=Math.max(0,h-Math.round(S.thr*10));            // lembur = jam aktual - ambang
   const red=D.filter(d=>d.red).length,hols=D.filter(d=>d.h).length,g=st.group;
   const hak=g==="TETAP"?D.filter(d=>d.w===6||d.red).length:(g==="NONSHIFT"||g.startsWith("MIKRO"))?red:2*mmBlocks(cs)+hols;
   let adj=0;  // tukar dengan alasan diperbolehkan: perubahan jumlah L akibat tukar tidak memengaruhi saldo
   for(const w of S.swaps)if(w.free&&w.ds.startsWith(ym)&&(w.a===st.id||w.b===st.id)){const mine=w.a===st.id?w.ca:w.cb,got=w.a===st.id?w.cb:w.ca;adj+=(got==="L"?1:0)-(mine==="L"?1:0)}
-  return{c,h10:h,ot10,hak,adj};
+  return{c,h10:h,ot10,hak,adj,cadN};
 }
 // Saldo L berjalan per bulan. Lembur dikonversi ke L bulat; sisa jam dibawa ke bulan berikutnya.
 function ledger(st,ym){
@@ -189,7 +198,7 @@ function ledger(st,ym){
   const R=Math.round(S.rate*10),y0=ym<S.startYm?ym:S.startYm,has=v=>v!==undefined&&v!==null&&v!=="";
   for(let y=y0;y<=ym;y=nxt(y,1)){
     const o=S.open[y]?.[st.id]||{},bIn=has(o.L)?+o.L:bal,cIn=has(o.ot)?Math.round(+o.ot*10):car;
-    const m=metrics(st,y),tot=cIn+m.ot10,earn=R>0?Math.floor(tot/R):0,cOut=tot-earn*R,used=m.c.L+m.c["#"]-m.adj;
+    const m=metrics(st,y),tot=cIn+m.ot10,earn=R>0?Math.floor(tot/R):0,cOut=tot-earn*R,used=m.c.L+m.c["#"]+m.cadN-m.adj;
     r={y,bIn,cIn,m,earn,cOut,used,close:Math.round((bIn+m.hak+earn-used)*10)/10,oL:has(o.L),oO:has(o.ot)};
     bal=r.close;car=cOut;
   }
@@ -206,10 +215,11 @@ function render(){
 const kc=c=>/^[PSML]$/.test(c)?c:c==="#"?"H":"X";
 
 function rJ(){
-  const D=days(S.ym),M=mainStaff();let low=0;
+  const D=days(S.ym),M=mainStaff();let low=0;const PM={},isCad=(ds,id)=>PM[ds]?.[id]==="CAD";D.forEach(d=>PM[d.ds]={...posDay(d.ds,"P"),...posDay(d.ds,"S"),...posDay(d.ds,"M")});
+  const noH1=D.filter(d=>d.w>=1&&d.w<=5&&!d.h&&!Object.values(PM[d.ds]).includes("H1")).length;
   const foot=["P","S","M"].map(k=>`<tr><th class="nm">${k} (min)</th>${D.map(d=>{const n=M.filter(s=>eff(s,d.ds)===k).length,q=quota(d)[k];if(n<q)low++;return`<td class="${n<q?"lo":""}" title="min ${q}">${n}</td>`}).join("")}</tr>`).join("");
-  const rows=S.staff.map(st=>`<tr><th class="nm" title="${E(st.name)}">${E(st.short)}<small>${E(st.group)}</small></th>${D.map(d=>{const c=eff(st,d.ds),m=S.ov[d.ds]?.[st.id];return`<td class="c k-${kc(c)}${m?" mn":""}" data-a="cell" data-s="${st.id}" data-d="${d.ds}">${E(c)}</td>`}).join("")}</tr>`).join("");
-  $("p-jadwal").innerHTML=`<div class="bar"><button class="pri" data-a="opt">Isi kekurangan kuota</button><button data-a="rst">Reset bulan ini</button><button data-a="swap">Tukar jadwal</button><span class="${low?"bad":"ok"}">${low?low+" slot di bawah kuota (angka merah)":"Kuota semua hari terpenuhi"}</span><span class="mu">Garis bawah hijau = diedit manual</span></div>
+  const rows=S.staff.map(st=>`<tr><th class="nm" title="${E(st.name)}">${E(st.short)}<small>${E(st.group)}</small></th>${D.map(d=>{const c=eff(st,d.ds),m=S.ov[d.ds]?.[st.id];return`<td class="c k-${kc(c)}${m?" mn":""}${isCad(d.ds,st.id)?" cad":""}" data-a="cell" data-s="${st.id}" data-d="${d.ds}"${/^[PSM]$/.test(c)&&PM[d.ds]?.[st.id]?` title="Pos: ${E(PM[d.ds][st.id])}"`:""}>${E(c)}</td>`}).join("")}</tr>`).join("");
+  $("p-jadwal").innerHTML=`<div class="bar"><button class="pri" data-a="opt">Isi kekurangan kuota</button><button data-a="rst">Reset bulan ini</button><button data-a="swap">Tukar jadwal</button><span class="${low?"bad":"ok"}">${low?low+" slot di bawah kuota (angka merah)":"Kuota semua hari terpenuhi"}</span>${noH1?`<span class="bad">H1 kosong ${noH1} hari kerja</span>`:""}<span class="mu">Garis bawah hijau = diedit manual · Arsir = CAD (on call)</span></div>
   <div class="w"><table><thead><tr><th class="nm">Staf</th>${D.map(d=>`<th class="${d.red?"rd":""}">${d.d}<small>${DN[d.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>${extra()}`;
 }
 
@@ -225,7 +235,7 @@ function extra(){
   return`<h2>Tukar jadwal bulan ini</h2><div class="chips">${sw}</div>
   <h2>Catatan pesanan cuti / libur / tukar</h2>
   <div class="bar"><select id="ns">${S.staff.map(s=>`<option value="${s.id}">${E(s.short)}</option>`).join("")}</select><select id="nt">${NT.map(t=>`<option>${t}</option>`).join("")}</select><input type="date" id="n1"><input type="date" id="n2"><input id="nx" placeholder="Keterangan" size="24"><button class="pri" data-a="ntadd">Simpan catatan</button></div>
-  ${nt?`<div class="w" style="max-height:none"><table class="r"><thead><tr><th>Staf</th><th>Jenis</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th></th></tr></thead><tbody>${nt}</tbody></table></div>`:'<span class="mu">Belum ada catatan.</span>'}`;
+  ${nt?`<div class="w" style="max-height:none"><table class="r"><thead><tr><th>Staf</th><th>Jenis</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th></th></tr></thead><tbody>${nt}</tbody></table></div>`:'<span class="mu">Belum ada catatan.</span>'}${posSection()}`;
 }
 function rR(){
   const rows=S.staff.map(st=>{
@@ -233,15 +243,54 @@ function rR(){
     return`<tr><th class="nm" title="${E(st.name)}">${E(st.short)}</th><td>${m.c.P}</td><td>${m.c.S}</td><td>${m.c.M}</td><td>${m.c.L}</td><td>${m.c.X}</td>
     <td>${f(m.h10/10)}</td><td><b>${f(m.ot10/10)}</b></td>
     <td><input type="number" step="1" data-f="open" data-k="L" data-s="${id}" value="${r.bIn}" class="${r.oL?"ov":""}"></td>
-    <td>${f(m.hak)}</td><td>+${r.earn}</td><td>${r.used}</td>
+    <td>${f(m.hak)}</td><td>+${r.earn}</td><td>${m.cadN}</td><td>${r.used}</td>
     <td class="${r.close<0?"bad":"ok"}"><b>${r.close>0?"+":""}${f(r.close)}</b></td>
     <td><input type="number" step="0.5" data-f="open" data-k="ot" data-s="${id}" value="${f(r.cIn/10)}" class="${r.oO?"ov":""}"></td><td>${f(r.cOut/10)}</td>
     <td><input type="number" step="0.5" min="0" data-f="xot" data-s="${id}" value="${ex}"></td></tr>`}).join("");
-  $("p-rekap").innerHTML=`<div class="bar mu">Hak L: rotasi = 2 L per blok MM + tanggal merah; tetap = Sabtu, Minggu, tanggal merah; non-rotasi = Minggu + tanggal merah. Lembur = jam aktual − ${S.thr} jam; ${S.rate} jam = 1 L (bulat, sisa dibawa). Kotak berbingkai = saldo diisi manual; kosongkan untuk kembali otomatis.</div>
-  <div class="w"><table class="r"><thead><tr><th>Staf</th><th>P</th><th>S</th><th>M</th><th>L</th><th>Absen</th><th>Jam aktual</th><th>Lembur (j)</th><th>Saldo awal (L)</th><th>Hak L</th><th>L dari lembur</th><th>L terpakai</th><th>Saldo akhir</th><th>Sisa jam awal</th><th>Sisa jam akhir</th><th>Jam tambahan</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $("p-rekap").innerHTML=`<div class="bar mu">Hak L: rotasi = 2 L per blok MM + tanggal merah; tetap = Sabtu, Minggu, tanggal merah; non-rotasi = Minggu + tanggal merah. On call (CAD) yang tidak dipanggil dihitung memakai 1 L dan jamnya tidak dihitung. Lembur = jam aktual − ${S.thr} jam; ${S.rate} jam = 1 L (bulat, sisa dibawa). Kotak berbingkai = saldo diisi manual; kosongkan untuk kembali otomatis.</div>
+  <div class="w"><table class="r"><thead><tr><th>Staf</th><th>P</th><th>S</th><th>M</th><th>L</th><th>Absen</th><th>Jam aktual</th><th>Lembur (j)</th><th>Saldo awal (L)</th><th>Hak L</th><th>L dari lembur</th><th>On call tdk dipanggil</th><th>L terpakai</th><th>Saldo akhir</th><th>Sisa jam awal</th><th>Sisa jam akhir</th><th>Jam tambahan</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-let hoId=null;
+let hoId=null,posDate=null,posShift="P";
+// Aturan pos tetap per staf: "POS", "POS@1-10" (hanya tanggal 1-10), "POS!" (diganti NT pada 3 hari kerja awal/akhir bulan); pisahkan dengan titik koma.
+function cadMap(ym){   // {tanggal:{id:1}} staf on call (CAD) yang tidak ditandai "dipanggil"
+  if(CC[ym])return CC[ym];
+  const m={};
+  days(ym).forEach(d=>["P","S","M"].forEach(k=>{const r=posDay(d.ds,k);for(const id in r)if(r[id]==="CAD"&&!S.ov[d.ds]?.[id]?.called)(m[d.ds]??={})[id]=1}));
+  return CC[ym]=m;
+}
+function ruleFor(st,d,edge){
+  for(const tk of(st.rule||"").split(";")){
+    const m=tk.trim().match(/^([A-Za-z0-9]+)(?:@(\d+)-(\d+))?(!)?$/);if(!m)continue;
+    if(m[2]&&(d.d<+m[2]||d.d>+m[3]))continue;
+    return m[4]&&edge?"NT":m[1].toUpperCase();
+  }
+  return null;
+}
+function posDay(ds,sf="P"){   // penempatan pos per shift (P/S/M)
+  const D=days(ds.slice(0,7)),d=D.find(x=>x.ds===ds),W=D.filter(x=>x.w>=1&&x.w<=5&&!x.h),wi=W.findIndex(x=>x.ds===ds);
+  const edge=wi>=0&&(wi<3||wi>=W.length-3),act=mainStaff().filter(s=>eff(s,ds)===sf),res={},used=new Set(),P=sf==="P";
+  act.forEach(s=>{const o=S.ov[ds]?.[s.id]?.pos;if(o){res[s.id]=o;used.add(o)}});
+  if(P&&wi>=0)act.forEach(s=>{if(res[s.id])return;const r=ruleFor(s,d,edge);if(r&&(r==="NT"||!used.has(r))){res[s.id]=r;used.add(r)}});
+  const lst0=(P?S.posList:S.posSM).split(",").map(x=>x.trim().toUpperCase()).filter(Boolean),pool=(P&&wi>=0&&(d.w===3||d.w===4)&&!lst0.includes("H2")?[...lst0,"H2"]:lst0).filter(p=>!used.has(p)),rest=act.filter(s=>!res[s.id]),k=rest.length?(+ds.slice(8))%rest.length:0;
+  rest.slice(k).concat(rest.slice(0,k)).forEach((s,i)=>res[s.id]=pool[i]||"CAD");
+  if(P&&wi>=0)act.forEach(s=>{   // staf pengganti (token ">H1,K1"): jika pos target kosong, pindah ke pos itu
+    const sub=((s.rule||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(">"))||"").slice(1).split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+    if(!sub.length||!res[s.id]||res[s.id]==="NT"||S.ov[ds]?.[s.id]?.pos)return;
+    const t=sub.find(x=>!Object.values(res).includes(x));if(t)res[s.id]=t;
+  });
+  return res;
+}
+function posSection(){
+  const td=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}),pd=posDate&&posDate.startsWith(S.ym)?posDate:(td.startsWith(S.ym)?td:S.ym+"-01"),sf=posShift;
+  const r=posDay(pd,sf),lst=(sf==="P"?S.posList:S.posSM).split(",").map(x=>x.trim().toUpperCase()).filter(Boolean),order=["NT",...lst,"H2"];
+  const need=sf==="P"?lst:lst.slice(0,sf==="S"?S.q.s:S.q.m);
+  const rows=Object.entries(r).sort((a,b)=>{const i=order.indexOf(a[1]),j=order.indexOf(b[1]);return(i<0?99:i)-(j<0?99:j)}).map(([id,p])=>`<tr><td>${E(p)}</td><td>${E(sh(id))}</td></tr>`).join("");
+  const free=need.filter(p=>!Object.values(r).includes(p));
+  return`<h2>Penempatan pos shift</h2><div class="bar"><select id="pk">${[["P","Pagi"],["S","Siang"],["M","Malam"]].map(([k,n])=>`<option value="${k}"${k===sf?" selected":""}>${n}</option>`).join("")}</select><input type="date" id="pd" value="${pd}"><span class="${free.length?"bad":"ok"}">${free.length?"Pos kosong: "+free.join(", "):"Semua pos terisi"}</span></div>
+  ${rows?`<div class="w" style="max-height:none;display:inline-block"><table class="r"><thead><tr><th>Pos</th><th>Staf</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<span class="mu">Tidak ada petugas shift ini pada tanggal tersebut.</span>'}
+  <p class="mu">${sf==="P"?"Aturan tetap hanya Senin-Jumat (bukan tanggal merah). ":"IGD = sampling IGD, LP = jaga Lab Pusat. Siang minimal "+S.q.s+" orang, Malam minimal "+S.q.m+" orang. "}Sisa staf mengisi pos sesuai urutan prioritas dan bergeser tiap hari; yang tidak kebagian pos berstatus CAD (on call). H2 hanya Rabu/Kamis dan terisi bila staf berlebih. CAD yang tidak dipanggil memakai 1 L; tandai \"Dipanggil\" di dialog sel jika ia benar-benar masuk.</p>`;
+}
 const HO_KS=["Tuntas Dilaporkan","Ada Follow-Up","Nihil"],HO_AS=["Normal","Perlu Kalibrasi / QC","Gangguan / Maintenance"],HO_WA=["Sudah Dikirim","Belum Dikirim"],SHN={P:"Pagi",S:"Siang",M:"Malam"};
 const hoNames=(ds,k)=>S.staff.filter(s=>eff(s,ds)===k).map(s=>s.short).join(", ");
 function hoText(h){
@@ -274,21 +323,22 @@ function rS(){
   const rows=S.staff.map((st,i)=>`<tr><td>${i+1}</td><td><input data-f="st" data-k="name" data-s="${st.id}" value="${E(st.name)}"></td><td><input size="8" data-f="st" data-k="short" data-s="${st.id}" value="${E(st.short)}"></td>
   <td><select data-f="st" data-k="group" data-s="${st.id}">${GROUPS.map(g=>`<option${g===st.group?" selected":""}>${g}</option>`).join("")}</select></td>
   <td><input type="number" min="0" max="7" data-f="st" data-k="offset" data-s="${st.id}" value="${+st.offset||0}"></td>
-  <td><select data-f="st" data-k="role" data-s="${st.id}"><option value="">-</option>${S.roles.map((r,j)=>`<option value="${j}"${String(st.role)===String(j)?" selected":""}>${E(r)}</option>`).join("")}</select></td>
+  <td><input size="18" placeholder="mis. K1 atau SR1!" data-f="st" data-k="rule" data-s="${st.id}" value="${E(st.rule||"")}"></td>
   <td><button data-a="delst" data-s="${st.id}">Hapus</button></td></tr>`).join("");
   const abs=S.staff.flatMap(st=>(st.absences||[]).map((a,i)=>`<span class="chip">${E(st.short)} · ${a.t} · ${a.s} s/d ${a.e}<button data-a="delab" data-s="${st.id}" data-i="${i}" aria-label="Hapus">×</button></span>`)).join("")||'<span class="mu">Belum ada absen terjadwal.</span>';
-  $("p-staf").innerHTML=`<div class="bar"><button class="pri" data-a="addst">Tambah staf</button><span class="mu">Offset = posisi awal siklus 8 hari (P P S S M M L L). Jangan isi data pribadi di sini.</span></div>
-  <div class="w"><table class="r"><thead><tr><th>#</th><th>Nama</th><th>Singkat</th><th>Kelompok</th><th>Offset</th><th>Peran</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  $("p-staf").innerHTML=`<div class="bar"><button class="pri" data-a="addst">Tambah staf</button><span class="mu">Offset = posisi awal siklus 8 hari (P P S S M M L L). Jangan isi data pribadi di sini. Aturan pos: <b>K1</b> = selalu K1; <b>NT@1-10;V@11-31</b> = NT tgl 1-10 lalu V tgl 11-31; <b>SR1!</b> = SR1, diganti NT pada 3 hari kerja awal dan akhir bulan; <b>;&gt;H1,K1</b> = staf pengganti, pindah ke H1 atau K1 jika pos itu kosong.</span></div>
+  <div class="w"><table class="r"><thead><tr><th>#</th><th>Nama</th><th>Singkat</th><th>Kelompok</th><th>Offset</th><th>Aturan pos tetap (shift Pagi)</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <h2>Tambah absen / cuti</h2><div class="bar"><select id="as">${S.staff.map(s=>`<option value="${s.id}">${E(s.short)}</option>`).join("")}</select><select id="at">${ABS.map(a=>`<option>${a}</option>`).join("")}</select><input type="date" id="a1"><input type="date" id="a2"><button class="pri" data-a="addab">Tambah</button></div>
   <div class="chips">${abs}</div>`;
 }
 
 function rP(){
   const q=(l,p,v,s="1")=>`<label>${l}<input type="number" step="${s}" min="0" data-p="${p}" value="${v}"></label>`;
-  $("p-set").innerHTML=`<h2>Kuota minimal &amp; lembur</h2><div class="g">${q("Min Pagi hari kerja","q.wd",S.q.wd)}${q("Min Pagi Sabtu","q.sat",S.q.sat)}${q("Min P/S/M lainnya","q.oth",S.q.oth)}${q("Ambang jam / bulan","thr",S.thr,"0.5")}${q("Jam lembur = 1 L","rate",S.rate,"0.5")}<label>Mulai hitung saldo<input type="month" data-p="startYm" value="${S.startYm}"></label></div>
+  $("p-set").innerHTML=`<h2>Kuota minimal &amp; lembur</h2><div class="g">${q("Min Pagi hari kerja","q.wd",S.q.wd)}${q("Min Pagi Sabtu","q.sat",S.q.sat)}${q("Min Pagi Minggu/tgl merah","q.oth",S.q.oth)}${q("Min Siang","q.s",S.q.s)}${q("Min Malam","q.m",S.q.m)}${q("Ambang jam / bulan","thr",S.thr,"0.5")}${q("Jam lembur = 1 L","rate",S.rate,"0.5")}<label>Mulai hitung saldo<input type="month" data-p="startYm" value="${S.startYm}"></label><label>On call dihitung L mulai<input type="month" data-p="cadFrom" value="${S.cadFrom}"></label></div>
   <h2>Tanggal merah / cuti bersama</h2><div class="bar"><input type="date" id="hd"><button data-a="addhol">Tambah</button><span class="mu">Daftar bawaan perlu diverifikasi terhadap SKB resmi.</span></div>
   <div class="chips">${[...S.hol].sort().map(h=>`<span class="chip">${h}<button data-a="delhol" data-h="${h}" aria-label="Hapus ${h}">×</button></span>`).join("")}</div>
-  <h2>Peran pos tetap (satu per baris)</h2><textarea id="rl">${E(S.roles.join("\n"))}</textarea>
+  <h2>Urutan prioritas pos shift Pagi (pisahkan dengan koma)</h2><div class="g" style="max-width:640px"><label><input data-p="posList" value="${E(S.posList)}"></label></div>
+  <h2>Urutan pos shift Siang &amp; Malam (IGD = sampling IGD, LP = jaga Lab Pusat)</h2><div class="g" style="max-width:640px"><label><input data-p="posSM" value="${E(S.posSM)}"></label></div>
   <h2>Lokasi HandOver (satu per baris)</h2><textarea id="ll">${E(S.lokasi.join("\n"))}</textarea>
   <h2>Data</h2><div class="bar"><button data-a="expj">Ekspor backup JSON</button><label class="mu">Impor (format baru atau file lama): <input type="file" id="imp" accept=".json"></label><button data-a="reset">Reset ke data awal</button></div>
   <p class="mu">Data tersimpan di browser ini saja. Ekspor backup secara berkala.</p>`;
@@ -299,7 +349,7 @@ function optimize(){
   let n=0;
   days(S.ym).forEach(d=>{
     const qt=quota(d),prev=addDay(d.ds,-1);
-    ["P","S"].forEach(k=>{
+    ["S","P"].forEach(k=>{
       let cnt=mainStaff().filter(s=>eff(s,d.ds)===k).length;
       if(cnt>=qt[k])return;
       // yang saldo L-nya paling rendah (paling banyak sudah libur) diminta masuk lebih dulu; tidak melanggar L setelah Malam
@@ -309,11 +359,17 @@ function optimize(){
   });
   save();render();toast(n+" hari L dikonversi untuk memenuhi kuota (hanya ke P/S, bukan M).");
 }
-function csv(){
-  const D=days(S.ym),q=v=>`"${String(v).replace(/"/g,'""')}"`;
-  const L=[["Staf","Kelompok",...D.map(d=>d.d),"P","S","M","L","Jam","Lembur","Saldo awal","Hak L","L lembur","Terpakai","Saldo akhir"].map(q).join(",")];
-  S.staff.forEach(st=>{const r=ledger(st,S.ym);L.push([st.short,st.group,...D.map(d=>eff(st,d.ds)),r.m.c.P,r.m.c.S,r.m.c.M,r.m.c.L,r.m.h10/10,r.m.ot10/10,r.bIn,r.m.hak,r.earn,r.used,r.close].map(q).join(","))});
-  dl("jadwal_"+S.ym+".csv","\ufeff"+L.join("\n"),"text/csv");
+function csv(kind){   // titik koma + "sep=;" agar terbuka rapi di Excel berlokal Indonesia; desimal memakai koma
+  const D=days(S.ym),q=v=>`"${String(v).replace(/"/g,'""')}"`,n=v=>String(Math.round(v*10)/10).replace(".",","),row=a=>a.map(q).join(";"),L=["sep=;"];
+  if(kind==="j"){
+    L.push(row(["Staf","Kelompok",...D.map(d=>d.d+" "+DN[d.w])]));
+    S.staff.forEach(st=>L.push(row([st.short,st.group,...D.map(d=>eff(st,d.ds))])));
+    ["P","S","M"].forEach(k=>L.push(row(["Jumlah "+k,"",...D.map(d=>mainStaff().filter(s=>eff(s,d.ds)===k).length)])));
+  }else{
+    L.push(row(["Staf","Kelompok","P","S","M","L","Absen","Jam aktual","Lembur (jam)","Saldo awal (L)","Hak L","L dari lembur","On call tdk dipanggil","L terpakai","Saldo akhir (L)","Sisa jam lembur"]));
+    S.staff.forEach(st=>{const r=ledger(st,S.ym),m=r.m;L.push(row([st.short,st.group,m.c.P,m.c.S,m.c.M,m.c.L,m.c.X,n(m.h10/10),n(m.ot10/10),r.bIn,n(m.hak),r.earn,m.cadN,r.used,n(r.close),n(r.cOut/10)]))});
+  }
+  dl((kind==="j"?"jadwal_":"rekap_")+S.ym+".csv","\ufeff"+L.join("\r\n"),"text/csv");
 }
 function dl(n,t,m){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function importData(txt){
@@ -322,22 +378,22 @@ function importData(txt){
     const ov={};Object.entries(o.overrides||{}).forEach(([d,m])=>{ov[d]={};Object.entries(m).forEach(([id,x])=>{if(x.code)ov[d][id]={c:String(x.code).toUpperCase(),ot:+x.overtimeHours||0}})});
     const xot={};Object.entries(o.manualOvertime||{}).forEach(([ym,m])=>{xot[ym]={};Object.entries(m).forEach(([id,x])=>xot[ym][id]=typeof x==="number"?x:+x.hours||0)});
     S={...seed(),ym:o.month||S.ym,staff:o.staff.map(s=>({id:s.id,name:s.name,short:s.shortName,group:s.group,offset:s.offset,role:"",absences:(s.absences||[]).map(a=>({t:a.type,s:a.start,e:a.end}))})),ov,xot,
-      q:{wd:o.quota?.minPagiWeekday??12,sat:o.quota?.minPagiSat??7,oth:o.quota?.minOther??5},rate:o.quota?.overtimeHoursPerL||7,hol:[...new Set([...HOL0,...(o.holidays||[])])].sort()};
+      q:{wd:o.quota?.minPagiWeekday??12,sat:o.quota?.minPagiSat??7,oth:o.quota?.minOther??5,s:o.quota?.minOther??5,m:3},rate:o.quota?.overtimeHoursPerL||7,hol:[...new Set([...HOL0,...(o.holidays||[])])].sort()};
   }else S={...seed(),...o};
   save();render();toast("Data diimpor.");
 }
 const A={
   tab:t=>{tab=t.dataset.t;render()},
   pm:()=>{S.ym=nxt(S.ym,-1);save();render()},nm:()=>{S.ym=nxt(S.ym,1);save();render()},
-  csv,opt:optimize,
+  csvj:()=>csv("j"),csvr:()=>csv("r"),opt:optimize,
   rst:()=>{if(!confirm("Hapus semua edit manual bulan "+S.ym+"?"))return;days(S.ym).forEach(d=>delete S.ov[d.ds]);save();render()},
   cell:t=>{
     ed={id:t.dataset.s,ds:t.dataset.d};const st=S.staff.find(s=>s.id===ed.id);
     $("dt").textContent=st.short+" · "+ed.ds;
     $("dc").innerHTML=CODES.map(c=>`<option${c===eff(st,ed.ds)?" selected":""}>${c}</option>`).join("");
-    $("do").value=S.ov[ed.ds]?.[ed.id]?.ot||"";$("dlg").showModal();
+    $("do").value=S.ov[ed.ds]?.[ed.id]?.ot||"";$("dp").value=S.ov[ed.ds]?.[ed.id]?.pos||"";$("dcl").checked=!!S.ov[ed.ds]?.[ed.id]?.called;$("dlg").showModal();
   },
-  cellsave:()=>{(S.ov[ed.ds]??={})[ed.id]={c:$("dc").value,ot:Math.max(0,+$("do").value||0)};$("dlg").close();save();render()},
+  cellsave:()=>{(S.ov[ed.ds]??={})[ed.id]={c:$("dc").value,ot:Math.max(0,+$("do").value||0),pos:$("dp").value.trim().toUpperCase(),called:$("dcl").checked};$("dlg").close();save();render()},
   cellauto:()=>{if(S.ov[ed.ds])delete S.ov[ed.ds][ed.id];$("dlg").close();save();render()},
   cellx:()=>$("dlg").close(),
   swap:()=>{const o=mainStaff().map(s=>`<option value="${s.id}">${E(s.short)}</option>`).join("");$("sa").innerHTML=o;$("sb").innerHTML=o;$("sb").selectedIndex=Math.min(1,mainStaff().length-1);$("sr").innerHTML=SWR.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join("");$("sd").value=S.ym+"-01";swInfo();$("dsw").showModal()},
@@ -374,7 +430,7 @@ const A={
   hoed:t=>{hoId=t.dataset.i;render();scrollTo(0,0)},
   hodel:t=>{if(!confirm("Hapus laporan ini?"))return;S.handovers=S.handovers.filter(x=>x.id!==t.dataset.i);if(hoId===t.dataset.i)hoId=null;save();render()},
   hocopy:t=>{const h=S.handovers.find(x=>x.id===t.dataset.i);if(!h)return;(navigator.clipboard?.writeText(hoText(h))||Promise.reject()).then(()=>toast("Teks laporan disalin.")).catch(()=>toast("Gagal menyalin. Salin manual dari tabel."))},
-  addst:()=>{const n=S.staff.length+1;S.staff.push({id:"st-"+Date.now(),name:"Petugas "+n,short:"STF-"+p2(n),group:"ROTASI",offset:0,role:"",absences:[]});save();render()},
+  addst:()=>{const n=S.staff.length+1;S.staff.push({id:"st-"+Date.now(),name:"Petugas "+n,short:"STF-"+p2(n),group:"ROTASI",offset:0,rule:"",absences:[]});save();render()},
   delst:t=>{if(!confirm("Hapus staf ini beserta jadwalnya?"))return;S.staff=S.staff.filter(s=>s.id!==t.dataset.s);save();render()},
   addab:()=>{const s=S.staff.find(x=>x.id===$("as").value),a=$("a1").value,b=$("a2").value||$("a1").value;if(!s||!a||b<a)return toast("Isi tanggal mulai dan selesai dengan benar.");(s.absences??=[]).push({t:$("at").value,s:a,e:b});save();render()},
   delab:t=>{S.staff.find(s=>s.id===t.dataset.s).absences.splice(+t.dataset.i,1);save();render()},
@@ -387,6 +443,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&
 document.addEventListener("change",e=>{
   const t=e.target,v=t.value;
   if(["sd","sa","sb","sr"].includes(t.id))return swInfo();
+  if(t.id==="pd"){posDate=v;return render()}
+  if(t.id==="pk"){posShift=v;return render()}
   if(t.id==="hoTanggal"||t.id==="hoShift"){if(!hoId&&$("hoTanggal").value)$("hoAtlm").value=hoNames($("hoTanggal").value,$("hoShift").value);return}
   if(t.id==="ll"){const l=v.split("\n").map(x=>x.trim()).filter(Boolean);if(l.length){S.lokasi=l;save()}return render()}
   if(t.id==="mo"&&v){S.ym=v;save();return render()}
