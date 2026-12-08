@@ -62,6 +62,7 @@ textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;ba
   <h1>Jadwal &amp; Lembur ATLM</h1>
   <nav id="nav">
     <button data-a="tab" data-t="jadwal">Jadwal</button>
+    <button data-a="tab" data-t="ho">HandOver</button>
     <button data-a="tab" data-t="rekap">Rekap L</button>
     <button data-a="tab" data-t="staf">Staf</button>
     <button data-a="tab" data-t="set">Pengaturan</button>
@@ -74,6 +75,7 @@ textarea{width:240px;height:90px;border:1px solid var(--ln);border-radius:6px;ba
 </header>
 <main>
   <section id="p-jadwal"></section>
+  <section id="p-ho" hidden></section>
   <section id="p-rekap" hidden></section>
   <section id="p-staf" hidden></section>
   <section id="p-set" hidden></section>
@@ -113,7 +115,7 @@ function seed(){
   const staff=SEED.staff.map((s,i)=>({id:"st-"+(i+1),name:"Petugas "+(i+1),short:"STF-"+p2(i+1),group:s[1],offset:s[0],role:"",absences:[]}));
   const ov={};
   SEED.days.forEach(r=>{const[d,c]=r.split(":");const ds="2026-12-"+d;ov[ds]={};c.split(",").forEach((k,i)=>{if(k!=="-")ov[ds][staff[i].id]={c:k,ot:0}})});
-  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5},thr:150,rate:7,hol:[...HOL0],swaps:[],notes:[],roles:["Role 1","Role 2","Role 3","Role 4"],staff,ov,open:{},xot:{}};
+  return{ym:"2026-12",startYm:"2026-12",q:{wd:12,sat:7,oth:5},thr:150,rate:7,hol:[...HOL0],swaps:[],notes:[],handovers:[],lokasi:["Lab Utama","IGD / Satelit","Mikrobiologi"],roles:["Role 1","Role 2","Role 3","Role 4"],staff,ov,open:{},xot:{}};
 }
 function load(){
   S=seed();
@@ -199,7 +201,7 @@ function render(){
   document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="p-"+tab);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   $("mo").value=S.ym;
-  ({jadwal:rJ,rekap:rR,staf:rS,set:rP})[tab]();
+  ({jadwal:rJ,ho:rH,rekap:rR,staf:rS,set:rP})[tab]();
 }
 const kc=c=>/^[PSML]$/.test(c)?c:c==="#"?"H":"X";
 
@@ -239,6 +241,35 @@ function rR(){
   <div class="w"><table class="r"><thead><tr><th>Staf</th><th>P</th><th>S</th><th>M</th><th>L</th><th>Absen</th><th>Jam aktual</th><th>Lembur (j)</th><th>Saldo awal (L)</th><th>Hak L</th><th>L dari lembur</th><th>L terpakai</th><th>Saldo akhir</th><th>Sisa jam awal</th><th>Sisa jam akhir</th><th>Jam tambahan</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+let hoId=null;
+const HO_KS=["Tuntas Dilaporkan","Ada Follow-Up","Nihil"],HO_AS=["Normal","Perlu Kalibrasi / QC","Gangguan / Maintenance"],HO_WA=["Sudah Dikirim","Belum Dikirim"],SHN={P:"Pagi",S:"Siang",M:"Malam"};
+const hoNames=(ds,k)=>S.staff.filter(s=>eff(s,ds)===k).map(s=>s.short).join(", ");
+function hoText(h){
+  return[`HANDOVER SHIFT ${SHN[h.sh]||h.sh} · ${h.ds}`,`Lokasi: ${h.lok}`,`ATLM: ${h.atlm||"-"}`,`Admin/Koordinator: ${h.adm||"-"}`,`Pendingan masuk: ${h.pin||"-"}`,`Pendingan keluar: ${h.pout||"-"}`,
+  `Nilai kritis: ${h.ks}${h.kn?" ("+h.kn+")":""}`,`Alat/Reagen: ${h.als}${h.an?" ("+h.an+")":""}${h.lk?", dilaporkan ke "+h.lk:""}`,`Operan admin: ${h.op||"-"}`].join("\n");
+}
+function rH(){
+  const h=S.handovers.find(x=>x.id===hoId)||{ds:new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}),sh:"P",lok:S.lokasi[0],ks:HO_KS[0],als:HO_AS[0],wa:HO_WA[1]};
+  const at=h.atlm??hoNames(h.ds,h.sh);
+  const sel=(id,l,arr,v)=>`<label>${l}<select id="${id}">${arr.map(o=>`<option${o===v?" selected":""}>${E(o)}</option>`).join("")}</select></label>`;
+  const inp=(id,l,v)=>`<label>${l}<input id="${id}" value="${E(v||"")}"></label>`;
+  const L=S.handovers.filter(x=>x.ds.startsWith(S.ym)).sort((a,b)=>b.ds.localeCompare(a.ds)||"PSM".indexOf(b.sh)-"PSM".indexOf(a.sh));
+  const rows=L.map(x=>`<tr><td><b>${x.ds.slice(8)}</b> ${x.sh}</td><td>${E(x.lok)}</td><td>${E(x.atlm)}<small>Admin: ${E(x.adm||"-")}</small></td><td>${E(x.pout||"-")}</td><td>${E(x.ks)}${x.kn?" · "+E(x.kn):""}<small>Alat: ${E(x.als)}${x.an?" · "+E(x.an):""}</small></td><td>${E(x.wa)}</td><td>${E(x.op||"-")}</td><td><button data-a="hoed" data-i="${x.id}">Edit</button> <button data-a="hocopy" data-i="${x.id}">Salin</button> <button data-a="hodel" data-i="${x.id}">Hapus</button></td></tr>`).join("");
+  $("p-ho").innerHTML=`<h2 style="margin-top:0">${hoId?"Edit laporan HandOver":"Laporan HandOver shift"}</h2>
+  <div class="g" style="max-width:980px">
+    ${sel("hoLokasi","Lokasi",S.lokasi,h.lok)}
+    <label>Shift<select id="hoShift">${["P","S","M"].map(k=>`<option value="${k}"${k===h.sh?" selected":""}>${SHN[k]} (${k})</option>`).join("")}</select></label>
+    <label>Tanggal<input type="date" id="hoTanggal" value="${h.ds}"></label>
+    ${inp("hoAtlm","Petugas ATLM dinas (otomatis dari jadwal)",at)}${inp("hoAdmin","Admin / Koordinator",h.adm)}
+    ${inp("hoIn","Pendingan masuk",h.pin)}${inp("hoOut","Pendingan keluar (shift berikutnya)",h.pout)}
+    ${sel("hoKS","Status nilai kritis",HO_KS,h.ks)}${inp("hoKN","Catatan nilai kritis",h.kn)}
+    ${sel("hoAS","Status alat / reagen",HO_AS,h.als)}${inp("hoLK","Dilaporkan ke",h.lk)}${inp("hoAN","Catatan alat",h.an)}
+    ${sel("hoWa","Laporan WA grup",HO_WA,h.wa)}${inp("hoOp","Operan admin",h.op)}
+  </div>
+  <div class="bar" style="margin-top:8px"><button class="pri" data-a="hosave">Simpan laporan</button>${hoId?'<button data-a="hocancel">Batal edit</button>':""}<span class="mu">Jangan isi nama pasien atau data pribadi di laporan.</span></div>
+  <h2>Rekap bulan ${S.ym} (${L.length})</h2>
+  ${L.length?`<div class="w" style="max-height:none"><table class="r" style="width:100%"><thead><tr><th>Tgl / Shift</th><th>Lokasi</th><th>ATLM &amp; Admin</th><th>Pendingan keluar</th><th>Nilai kritis &amp; Alat</th><th>WA</th><th>Operan admin</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<span class="mu">Belum ada laporan bulan ini.</span>'}`;
+}
 function rS(){
   const rows=S.staff.map((st,i)=>`<tr><td>${i+1}</td><td><input data-f="st" data-k="name" data-s="${st.id}" value="${E(st.name)}"></td><td><input size="8" data-f="st" data-k="short" data-s="${st.id}" value="${E(st.short)}"></td>
   <td><select data-f="st" data-k="group" data-s="${st.id}">${GROUPS.map(g=>`<option${g===st.group?" selected":""}>${g}</option>`).join("")}</select></td>
@@ -258,6 +289,7 @@ function rP(){
   <h2>Tanggal merah / cuti bersama</h2><div class="bar"><input type="date" id="hd"><button data-a="addhol">Tambah</button><span class="mu">Daftar bawaan perlu diverifikasi terhadap SKB resmi.</span></div>
   <div class="chips">${[...S.hol].sort().map(h=>`<span class="chip">${h}<button data-a="delhol" data-h="${h}" aria-label="Hapus ${h}">×</button></span>`).join("")}</div>
   <h2>Peran pos tetap (satu per baris)</h2><textarea id="rl">${E(S.roles.join("\n"))}</textarea>
+  <h2>Lokasi HandOver (satu per baris)</h2><textarea id="ll">${E(S.lokasi.join("\n"))}</textarea>
   <h2>Data</h2><div class="bar"><button data-a="expj">Ekspor backup JSON</button><label class="mu">Impor (format baru atau file lama): <input type="file" id="imp" accept=".json"></label><button data-a="reset">Reset ke data awal</button></div>
   <p class="mu">Data tersimpan di browser ini saja. Ekspor backup secara berkala.</p>`;
 }
@@ -332,6 +364,16 @@ const A={
     n.done=true;save();render();
   },
   ntdel:t=>{S.notes=S.notes.filter(x=>String(x.id)!==t.dataset.i);save();render()},
+  hosave:()=>{
+    const v=id=>$(id).value.trim(),ds=$("hoTanggal").value;if(!ds)return toast("Isi tanggal laporan.");
+    const o={id:hoId||"ho-"+Date.now(),lok:$("hoLokasi").value,sh:$("hoShift").value,ds,atlm:v("hoAtlm"),adm:v("hoAdmin"),pin:v("hoIn"),pout:v("hoOut"),ks:$("hoKS").value,kn:v("hoKN"),als:$("hoAS").value,lk:v("hoLK"),an:v("hoAN"),wa:$("hoWa").value,op:v("hoOp")};
+    const i=S.handovers.findIndex(x=>x.id===hoId);if(i>=0)S.handovers[i]=o;else S.handovers.unshift(o);
+    hoId=null;S.ym=ds.slice(0,7);save();render();toast("Laporan HandOver disimpan.");
+  },
+  hocancel:()=>{hoId=null;render()},
+  hoed:t=>{hoId=t.dataset.i;render();scrollTo(0,0)},
+  hodel:t=>{if(!confirm("Hapus laporan ini?"))return;S.handovers=S.handovers.filter(x=>x.id!==t.dataset.i);if(hoId===t.dataset.i)hoId=null;save();render()},
+  hocopy:t=>{const h=S.handovers.find(x=>x.id===t.dataset.i);if(!h)return;(navigator.clipboard?.writeText(hoText(h))||Promise.reject()).then(()=>toast("Teks laporan disalin.")).catch(()=>toast("Gagal menyalin. Salin manual dari tabel."))},
   addst:()=>{const n=S.staff.length+1;S.staff.push({id:"st-"+Date.now(),name:"Petugas "+n,short:"STF-"+p2(n),group:"ROTASI",offset:0,role:"",absences:[]});save();render()},
   delst:t=>{if(!confirm("Hapus staf ini beserta jadwalnya?"))return;S.staff=S.staff.filter(s=>s.id!==t.dataset.s);save();render()},
   addab:()=>{const s=S.staff.find(x=>x.id===$("as").value),a=$("a1").value,b=$("a2").value||$("a1").value;if(!s||!a||b<a)return toast("Isi tanggal mulai dan selesai dengan benar.");(s.absences??=[]).push({t:$("at").value,s:a,e:b});save();render()},
@@ -345,6 +387,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&
 document.addEventListener("change",e=>{
   const t=e.target,v=t.value;
   if(["sd","sa","sb","sr"].includes(t.id))return swInfo();
+  if(t.id==="hoTanggal"||t.id==="hoShift"){if(!hoId&&$("hoTanggal").value)$("hoAtlm").value=hoNames($("hoTanggal").value,$("hoShift").value);return}
+  if(t.id==="ll"){const l=v.split("\n").map(x=>x.trim()).filter(Boolean);if(l.length){S.lokasi=l;save()}return render()}
   if(t.id==="mo"&&v){S.ym=v;save();return render()}
   if(t.id==="rl"){S.roles=v.split("\n").map(x=>x.trim()).filter(Boolean);save();return render()}
   if(t.id==="imp"){const fl=t.files[0];if(!fl)return;fl.text().then(importData).catch(x=>toast("Gagal impor: "+x.message));return}
